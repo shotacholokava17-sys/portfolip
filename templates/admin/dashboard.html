@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+{% block title %}მართვის პანელი | ადმინ{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+<div class="container">
+
+    <!-- Page Header -->
+    <div class="surface" style="padding:24px 28px;margin-bottom:28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+            <h1 style="font-size:22px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:10px;">
+                <i class="fa-solid fa-gauge-high" style="color:var(--accent-hover);"></i> მართვის პანელი
+            </h1>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+                გამარჯობა, <strong style="color:var(--text-primary);">admin</strong> — ყველა განყოფილება ერთ ადგილზე.
+            </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="{{ url_for('admin_messages') }}" class="btn btn-ghost btn-sm" style="position:relative;">
+                <i class="fa-solid fa-inbox" style="color:var(--cyan);"></i> შეტყობინებები
+                {% if unread_messages > 0 %}
+                <span class="msg-badge">{{ unread_messages }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('admin_smtp') }}" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-envelope-circle-check" style="color:var(--emerald);"></i> SMTP მეილი
+            </a>
+            <a href="{{ url_for('admin_profile') }}" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-sliders" style="color:var(--accent);"></i> მთავარი გვერდის რედაქტორი
+            </a>
+            <a href="{{ url_for('admin_new_article') }}" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-pen-nib" style="color:var(--accent);"></i> + სტატია / პოსტი
+            </a>
+            <a href="{{ url_for('admin_new_project') }}" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-code" style="color:var(--accent-hover);"></i> + პროექტი
+            </a>
+            <a href="{{ url_for('admin_new_certificate') }}" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-award" style="color:var(--amber);"></i> + სერტიფიკატი
+            </a>
+            <a href="{{ url_for('admin_new_activity') }}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i> + აქტივობა
+            </a>
+            <a href="{{ url_for('admin_categories') }}" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-tags"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="stat-card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--accent-hover);flex-shrink:0;">
+                <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="font-size:22px;color:var(--text-primary);">{{ activities|length }}</div>
+                <div class="stat-label">აქტივობები</div>
+            </div>
+        </div>
+        <div class="stat-card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--cyan-soft);border:1px solid rgba(34,211,238,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--cyan);flex-shrink:0;">
+                <i class="fa-solid fa-code"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="font-size:22px;color:var(--text-primary);">{{ projects|length }}</div>
+                <div class="stat-label">პროექტები</div>
+            </div>
+        </div>
+        <div class="stat-card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--amber-soft);border:1px solid rgba(245,158,11,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--amber);flex-shrink:0;">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="font-size:22px;color:var(--text-primary);">{{ certificates|length }}</div>
+                <div class="stat-label">სერტიფიკატები</div>
+            </div>
+        </div>
+        <div class="stat-card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--accent);flex-shrink:0;">
+                <i class="fa-regular fa-newspaper"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="font-size:22px;color:var(--text-primary);">{{ articles|length }}</div>
+                <div class="stat-label">სტატიები (გაზეთი)</div>
+            </div>
+        </div>
+        <div class="stat-card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:var(--emerald-soft);border:1px solid rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--emerald);flex-shrink:0;">
+                <i class="fa-solid fa-inbox"></i>
+            </div>
+            <div>
+                <div class="stat-value" style="font-size:22px;color:var(--text-primary);">{{ unread_messages }}</div>
+                <div class="stat-label">ახალი შეტყობინება</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Homepage Live Overview & Direct Section Editor Card -->
+    <div class="surface" style="padding:22px 26px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;">
+        <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:260px;">
+            <div style="width:72px;height:54px;border-radius:12px;overflow:hidden;border:1px solid var(--border-default);background:var(--bg-elevated);flex-shrink:0;">
+                {% if profile.avatar_image %}
+                <img src="{{ media_url(profile.avatar_image) }}" alt="" style="width:100%;height:100%;object-fit:cover;">
+                {% elif activities and activities[0].cover_image %}
+                <img src="{{ media_url(activities[0].cover_image) }}" alt="" style="width:100%;height:100%;object-fit:cover;">
+                {% else %}
+                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-dim);"><i class="fa-solid fa-house"></i></div>
+                {% endif %}
+            </div>
+            <div>
+                <div style="font-size:15px;font-weight:800;color:var(--text-primary);margin-bottom:3px;">
+                    მთავარი გვერდის შინაარსი: {{ profile.main_heading }}
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:10px;">
+                    <span><strong>ბეჯი:</strong> {{ profile.spotlight_badge or '—' }}</span>
+                    <span>·</span>
+                    <span><strong>ფოსტა:</strong> {{ profile.contact_email or 'shota.cholokava17@gmail.com' }}</span>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="{{ url_for('admin_profile') }}#sec-hero" class="btn btn-ghost btn-sm">Hero ტექსტი</a>
+            <a href="{{ url_for('admin_profile') }}#sec-stage" class="btn btn-ghost btn-sm">მთავარი ფოტო</a>
+            <a href="{{ url_for('admin_profile') }}#sec-impact" class="btn btn-ghost btn-sm">შედეგები (Bento)</a>
+            <a href="{{ url_for('admin_profile') }}#sec-bio" class="btn btn-ghost btn-sm">ბიოგრაფია</a>
+            <a href="{{ url_for('admin_profile') }}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-pen"></i> სრული რედაქტირება
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Site Controls: Chat Widget Visibility Toggle -->
+    <div class="surface" style="padding:18px 24px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:{% if profile.show_chat_widget %}var(--emerald-soft){% else %}rgba(244,63,94,0.12){% endif %};border:1px solid {% if profile.show_chat_widget %}rgba(16,185,129,0.3){% else %}rgba(244,63,94,0.3){% endif %};display:flex;align-items:center;justify-content:center;font-size:18px;color:{% if profile.show_chat_widget %}var(--emerald){% else %}var(--rose){% endif %};flex-shrink:0;">
+                <i class="fa-solid fa-message"></i>
+            </div>
+            <div>
+                <div style="font-size:14px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+                    მთავარი გვერდის ჩატის ღილაკი
+                    {% if profile.show_chat_widget %}
+                    <span class="badge badge-emerald" style="font-size:10px;"><span class="status-dot" style="width:6px;height:6px;"></span> აქტიურია (ჩანს საიტზე)</span>
+                    {% else %}
+                    <span class="badge" style="background:rgba(244,63,94,0.1);color:var(--rose);border-color:rgba(244,63,94,0.25);font-size:10px;"><span class="status-dot danger" style="width:6px;height:6px;"></span> გამორთულია (დამალულია)</span>
+                    {% endif %}
+                </div>
+                <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                    მართეთ, გამოჩნდეს თუ არა ვიზიტორებისთვის ქვედა კუთხეში შეტყობინების გაგზავნის ღილაკი.
+                </p>
+            </div>
+        </div>
+        <div>
+            <form action="{{ url_for('admin_toggle_chat') }}" method="POST" style="margin:0;">
+                {% if profile.show_chat_widget %}
+                <button type="submit" class="btn btn-danger-ghost btn-sm" style="padding:9px 18px;font-size:12px;">
+                    <i class="fa-solid fa-eye-slash"></i> ჩატის ღილაკის დამალვა
+                </button>
+                {% else %}
+                <button type="submit" class="btn btn-primary btn-sm" style="padding:9px 18px;font-size:12px;">
+                    <i class="fa-solid fa-eye"></i> ჩატის ღილაკის გამოჩენა
+                </button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Hero Slides Carousel Management -->
+    <div class="surface" style="margin-bottom:24px;overflow:hidden;">
+        <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);flex-wrap:wrap;gap:12px;">
+            <div>
+                <h2 style="font-size:15px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+                    <i class="fa-solid fa-film" style="color:var(--accent-hover);"></i> მთავარი გვერდის კარუსელი ({{ hero_slides|length }} ფოტო)
+                </h2>
+                <p style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                    ატვირთეთ ფოტოები, რომლებიც მთავარ Hero სექციაში ფონად გადაირთვება სლაიდერის სახით.
+                </p>
+            </div>
+        </div>
+
+        <div style="padding:20px 24px;">
+            <!-- Upload form -->
+            <form action="{{ url_for('admin_add_hero_slide') }}" method="POST" enctype="multipart/form-data" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;">
+                <input type="file" name="slide_images" accept="image/*" multiple required class="form-file" style="flex:1;min-width:220px;">
+                <input type="text" name="caption" placeholder="აღწერა (სურვილისამებრ)" class="form-input" style="flex:1;min-width:180px;">
+                <button type="submit" class="btn btn-primary btn-sm" style="padding:10px 18px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> კარუსელში დამატება
+                </button>
+            </form>
+
+            <!-- Slides List -->
+            {% if hero_slides %}
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;">
+                {% for slide in hero_slides %}
+                <div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--border-default);">
+                    <img src="{{ media_url(slide.image_path) }}" alt="" style="width:100%;height:100%;object-fit:cover;">
+                    <form action="{{ url_for('admin_delete_hero_slide', slide_id=slide.id) }}" method="POST" style="position:absolute;top:5px;right:5px;" onsubmit="return confirm('წაიშალოს ეს სლაიდი?');">
+                        <button type="submit" style="width:24px;height:24px;border-radius:50%;background:var(--rose);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size:12px;color:var(--text-muted);margin:0;">კარუსელში ჯერ ფოტოები არ არის ატვირთული. ატვირთეთ თქვენი ფოტოები!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Online Newspaper / Articles Table -->
+    <div class="surface" style="margin-bottom:24px;overflow:hidden;">
+        <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);flex-wrap:wrap;gap:10px;">
+            <h2 style="font-size:15px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+                <i class="fa-regular fa-newspaper" style="color:var(--accent);"></i> ონლაინ გაზეთი — სტატიები და პოსტები ({{ articles|length }})
+            </h2>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <a href="{{ url_for('articles') }}" target="_blank" style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-decoration:none;">გაზეთის ნახვა</a>
+                <a href="{{ url_for('admin_new_article') }}" class="btn btn-primary btn-sm">+ ახალი სტატია</a>
+            </div>
+        </div>
+        {% if articles %}
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr>
+                    <th>ფოტო</th><th>სათაური</th><th>რუბრიკა</th><th>სტატუსი</th><th>თარიღი</th><th>ნახვა</th><th style="text-align:right;">მოქმედება</th>
+                </tr></thead>
+                <tbody>
+                {% for art in articles %}
+                <tr>
+                    <td>
+                        {% if art.cover_image %}
+                        <img src="{{ media_url(art.cover_image) }}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">
+                        {% else %}
+                        <div style="width:42px;height:42px;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:14px;"><i class="fa-regular fa-newspaper"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('article_detail', article_id=art.id) }}" target="_blank" style="font-weight:700;color:var(--text-primary);text-decoration:none;">
+                            {{ art.title[:52] }}{% if art.title|length > 52 %}…{% endif %}
+                        </a>
+                        {% if art.is_featured %}
+                        <span class="badge badge-amber" style="font-size:9px;margin-left:6px;">მთავარი</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge badge-accent" style="font-size:10px;">{{ art.category }}</span></td>
+                    <td>
+                        {% if art.is_published %}
+                        <span class="badge badge-emerald" style="font-size:10px;">გამოქვეყნებული</span>
+                        {% else %}
+                        <span class="badge" style="background:var(--bg-elevated);color:var(--text-muted);border-color:var(--border-default);font-size:10px;">მონახაზი</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-family:var(--font-mono);font-size:11px;">{{ art.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td style="font-weight:700;color:var(--accent);">{{ art.views or 0 }}</td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <a href="{{ url_for('admin_edit_article', article_id=art.id) }}" class="btn btn-edit-ghost btn-sm">ჩასწორება</a>
+                            <form action="{{ url_for('admin_delete_article', article_id=art.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('ნამდვილად წაიშალოს სტატია?');">
+                                <button type="submit" class="btn btn-danger-ghost btn-sm">წაშლა</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding:28px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0;">ონლაინ გაზეთში სტატიები ჯერ არ არის დამატებული.</p>
+            <a href="{{ url_for('admin_new_article') }}" class="btn btn-secondary btn-sm">+ პირველი სტატიის დაწერა</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Projects Table -->
+    <div class="surface" style="margin-bottom:20px;overflow:hidden;">
+        <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);">
+            <h2 style="font-size:15px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-code" style="color:var(--accent-hover);"></i> პროექტები ({{ projects|length }})
+            </h2>
+            <a href="{{ url_for('admin_new_project') }}" style="font-size:11px;font-weight:700;color:var(--accent-hover);text-decoration:none;">+ ახალი</a>
+        </div>
+        {% if projects %}
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr>
+                    <th>ფოტო</th><th>სათაური</th><th>Tech Stack</th><th>წელი</th><th style="text-align:right;">მოქმედება</th>
+                </tr></thead>
+                <tbody>
+                {% for proj in projects %}
+                <tr>
+                    <td>
+                        {% if proj.cover_image %}
+                        <img src="{{ media_url(proj.cover_image) }}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">
+                        {% else %}
+                        <div style="width:40px;height:40px;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:14px;"><i class="fa-solid fa-code"></i></div>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight:700;color:var(--text-primary);">{{ proj.title }}</td>
+                    <td>{{ proj.tech_stack or '—' }}</td>
+                    <td style="font-weight:700;color:var(--accent-hover);">{{ proj.year }}</td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <a href="{{ url_for('admin_edit_project', project_id=proj.id) }}" class="btn btn-edit-ghost btn-sm">ჩასწორება</a>
+                            <form action="{{ url_for('admin_delete_project', project_id=proj.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('წაიშალოს?');">
+                                <button type="submit" class="btn btn-danger-ghost btn-sm">წაშლა</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="padding:24px;font-size:12px;color:var(--text-muted);">პროექტები ჯერ ცარიელია.</p>
+        {% endif %}
+    </div>
+
+    <!-- Certificates Table -->
+    <div class="surface" style="margin-bottom:20px;overflow:hidden;">
+        <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);">
+            <h2 style="font-size:15px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-award" style="color:var(--amber);"></i> სერტიფიკატები ({{ certificates|length }})
+            </h2>
+            <a href="{{ url_for('admin_new_certificate') }}" style="font-size:11px;font-weight:700;color:var(--amber);text-decoration:none;">+ ახალი</a>
+        </div>
+        {% if certificates %}
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr>
+                    <th>ფოტო</th><th>სათაური</th><th>გამცემი</th><th>წელი</th><th style="text-align:right;">მოქმედება</th>
+                </tr></thead>
+                <tbody>
+                {% for cert in certificates %}
+                <tr>
+                    <td>
+                        {% if cert.image_path %}
+                        <img src="{{ media_url(cert.image_path) }}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">
+                        {% else %}
+                        <div style="width:40px;height:40px;border-radius:8px;background:var(--amber-soft);display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:14px;"><i class="fa-solid fa-certificate"></i></div>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight:700;color:var(--text-primary);">{{ cert.title }}</td>
+                    <td>{{ cert.issuer or '—' }}</td>
+                    <td style="font-weight:700;color:var(--amber);">{{ cert.year }}</td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <a href="{{ url_for('admin_edit_certificate', cert_id=cert.id) }}" class="btn btn-edit-ghost btn-sm">ჩასწორება</a>
+                            <form action="{{ url_for('admin_delete_certificate', cert_id=cert.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('წაიშალოს?');">
+                                <button type="submit" class="btn btn-danger-ghost btn-sm">წაშლა</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="padding:24px;font-size:12px;color:var(--text-muted);">სერტიფიკატები ჯერ ცარიელია.</p>
+        {% endif %}
+    </div>
+
+    <!-- Activities Table -->
+    <div class="surface" style="overflow:hidden;">
+        <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-subtle);">
+            <h2 style="font-size:15px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-folder-open" style="color:var(--accent-hover);"></i> აქტივობები ({{ activities|length }})
+            </h2>
+            <a href="{{ url_for('admin_new_activity') }}" style="font-size:11px;font-weight:700;color:var(--accent-hover);text-decoration:none;">+ ახალი</a>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr>
+                    <th>ფოტო</th><th>სათაური</th><th>კატეგორია</th><th>წელი</th><th>ფოტო</th><th>ფაილი</th><th style="text-align:right;">მოქმედება</th>
+                </tr></thead>
+                <tbody>
+                {% for act in activities %}
+                <tr>
+                    <td>
+                        {% if act.cover_image %}
+                        <img src="{{ media_url(act.cover_image) }}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;">
+                        {% else %}
+                        <div style="width:40px;height:40px;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:14px;"><i class="fa-solid fa-image"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('activity_detail', activity_id=act.id) }}" target="_blank"
+                           style="font-weight:700;color:var(--text-primary);text-decoration:none;font-size:12px;"
+                           onmouseover="this.style.color='var(--accent-hover)'" onmouseout="this.style.color='var(--text-primary)'">
+                            {{ act.title[:50] }}{% if act.title|length > 50 %}…{% endif %}
+                        </a>
+                    </td>
+                    <td><span class="badge badge-accent" style="font-size:9px;">{{ act.category }}</span></td>
+                    <td style="font-weight:700;color:var(--text-secondary);">{{ act.year }}</td>
+                    <td style="font-weight:700;color:var(--accent-hover);">{{ act.gallery_images|length }}</td>
+                    <td style="font-weight:700;color:var(--cyan);">{{ act.attachments|length }}</td>
+                    <td style="text-align:right;">
+                        <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <a href="{{ url_for('admin_edit_activity', activity_id=act.id) }}" class="btn btn-edit-ghost btn-sm">ჩასწ.</a>
+                            <form action="{{ url_for('admin_delete_activity', activity_id=act.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('ნამდვილად წაიშალოს?');">
+                                <button type="submit" class="btn btn-danger-ghost btn-sm">წაშლა</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+{% endblock %}

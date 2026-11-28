@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}SMTP & Email პარამეტრები | ადმინ{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+<div class="container" style="max-width:840px;">
+
+    <a href="{{ url_for('admin_dashboard') }}" style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text-muted);text-decoration:none;margin-bottom:28px;transition:color 0.2s;"
+       onmouseover="this.style.color='var(--accent-hover)'" onmouseout="this.style.color='var(--text-muted)'">
+        <i class="fa-solid fa-arrow-left"></i> მართვის პანელზე დაბრუნება
+    </a>
+
+    <!-- Main SMTP Configuration Form -->
+    <div class="surface" style="padding:36px;margin-bottom:32px;">
+        <h1 style="font-size:22px;font-weight:800;color:var(--text-primary);margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+            <i class="fa-solid fa-envelope-circle-check" style="color:var(--accent-hover);"></i>
+            SMTP &amp; მეილის კონფიგურაცია
+        </h1>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:30px;line-height:1.6;">
+            აქ შეიყვანეთ SMTP პარამეტრები (მაგ. Gmail, Outlook, ან საკუთარი ჰოსტინგის მეილი). ეს პარამეტრები გამოიყენება ჩატში შემოსულ შეტყობინებებზე პასუხის პირდაპირ გასაგზავნად მომხმარებლის ელ-ფოსტაზე, ასევე თქვენს მეილზე შეტყობინების მისაღებად.
+        </p>
+
+        <form action="{{ url_for('admin_smtp') }}" method="POST" style="display:flex;flex-direction:column;gap:22px;">
+            
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+                <div>
+                    <label class="form-label">SMTP სერვერი (Host) *</label>
+                    <input type="text" name="smtp_server" class="form-input" required 
+                           placeholder="smtp.gmail.com" value="{{ cfg.smtp_server or 'smtp.gmail.com' }}">
+                </div>
+                <div>
+                    <label class="form-label">პორტი (Port) *</label>
+                    <input type="number" name="smtp_port" class="form-input" required 
+                           placeholder="587" value="{{ cfg.smtp_port or 587 }}">
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                    <label class="form-label">SMTP მომხმარებელი / ელ-ფოსტა (Username) *</label>
+                    <input type="text" name="smtp_user" class="form-input" required
+                           placeholder="yourname@gmail.com" value="{{ cfg.smtp_user or '' }}">
+                </div>
+                <div>
+                    <label class="form-label">SMTP პაროლი / App Password *</label>
+                    <input type="password" name="smtp_password" class="form-input" 
+                           placeholder="••••••••••••••••" value="{{ cfg.smtp_password or '' }}">
+                    <span style="font-size:10px;color:var(--text-muted);margin-top:4px;display:block;">
+                        Gmail-ის შემთხვევაში გამოიყენეთ Google Account -&gt; App Password (16-ნიშნა კოდი).
+                    </span>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                    <label class="form-label">გამომგზავნის სახელი (From Name)</label>
+                    <input type="text" name="sender_name" class="form-input" 
+                           placeholder="შოთა ჭოლოკავა" value="{{ cfg.sender_name or 'შოთა ჭოლოკავა' }}">
+                </div>
+                <div>
+                    <label class="form-label">გამომგზავნის მეილი (From Email)</label>
+                    <input type="email" name="sender_email" class="form-input" 
+                           placeholder="shota@example.com (თუ ცარიელია, გამოიყენებს Username-ს)" value="{{ cfg.sender_email or '' }}">
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="elevated" style="padding:14px 18px;display:flex;align-items:center;gap:12px;">
+                    <input type="checkbox" id="use_tls" name="use_tls" style="width:18px;height:18px;accent-color:var(--accent);" {% if cfg.use_tls %}checked{% endif %}>
+                    <label for="use_tls" style="font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;">
+                        TLS დაშიფვრა (STARTTLS - პორტი 587-ისთვის)
+                    </label>
+                </div>
+                <div class="elevated" style="padding:14px 18px;display:flex;align-items:center;gap:12px;">
+                    <input type="checkbox" id="use_ssl" name="use_ssl" style="width:18px;height:18px;accent-color:var(--accent);" {% if cfg.use_ssl %}checked{% endif %}>
+                    <label for="use_ssl" style="font-size:13px;font-weight:600;color:var(--text-primary);cursor:pointer;">
+                        SSL დაშიფვრა (Direct SSL - პორტი 465-ისთვის)
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <label class="form-label">ადმინის შეტყობინების მიმღები ელ-ფოსტა (სადაც მოგივათ ჩატის წერილები)</label>
+                <input type="email" name="admin_notify_email" class="form-input" 
+                       placeholder="your-personal-inbox@gmail.com" value="{{ cfg.admin_notify_email or '' }}">
+                <span style="font-size:11px;color:var(--text-muted);margin-top:4px;display:block;">
+                    როდესაც საიტზე ვიზიტორი ჩატში მოგწერთ, შეტყობინების ასლი მყისიერად მოგივათ ამ მისამართზე.
+                </span>
+            </div>
+
+            <div style="padding-top:10px;">
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;font-size:14px;">
+                    <i class="fa-solid fa-floppy-disk"></i> SMTP პარამეტრების შენახვა
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Test Email Card -->
+    <div class="surface" style="padding:32px;">
+        <h2 style="font-size:17px;font-weight:800;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-paper-plane" style="color:var(--cyan);"></i>
+            SMTP-ის ტესტირება
+        </h2>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">
+            შეამოწმეთ მუშაობს თუ არა შეყვანილი პარამეტრები სატესტო მეილის გაგზავნით:
+        </p>
+        <form action="{{ url_for('admin_smtp_test') }}" method="POST" style="display:flex;gap:12px;flex-wrap:wrap;">
+            <input type="email" name="test_email" class="form-input" required 
+                   placeholder="მიუთითეთ თქვენი მეილი შესამოწმებლად..." style="flex:1;min-width:240px;">
+            <button type="submit" class="btn btn-ghost" style="padding:11px 22px;">
+                <i class="fa-solid fa-paper-plane"></i> ტესტ-მეილის გაგზავნა
+            </button>
+        </form>
+    </div>
+
+</div>
+</div>
+{% endblock %}

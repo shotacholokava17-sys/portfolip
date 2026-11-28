@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import editorial_cover %}
+{% block title %}ონლაინ გაზეთი — სტატიები და პოსტები | შოთა ჭოლოკავა{% endblock %}
+
+{% block content %}
+<div class="newspaper-page">
+<div class="container">
+
+    <!-- ════════════ DIGITAL NEWSPAPER MASTHEAD ════════════ -->
+    <header class="newspaper-masthead">
+        <div class="masthead-dateline">
+            <span>ქუთაისი, საქართველო</span>
+            <span>CHOLOKA DIGITAL EDITION · 2026</span>
+            <span>სულ {{ articles|length }} პუბლიკაცია</span>
+        </div>
+        <div class="masthead-center">
+            <h1 class="masthead-title">ტექნოლოგიური გაზეთი</h1>
+            <p class="masthead-subtitle">
+                საავტორო სტატიები, ტექნოლოგიური ანალიტიკა, კვლევები და პოსტები ხელოვნურ ინტელექტზე, რობოტექნიკასა და ინოვაციებზე.
+            </p>
+        </div>
+        {% if session.get('admin_logged_in') %}
+        <div style="text-align:center;margin-top:20px;">
+            <a href="{{ url_for('admin_new_article') }}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-pen-nib"></i>
+                <span>ახალი სტატიის / პოსტის დამატება</span>
+            </a>
+        </div>
+        {% endif %}
+    </header>
+
+    {% if articles %}
+    <!-- Rubrics & Instant Search -->
+    <div class="filter-toolbar" style="margin-bottom:36px;">
+        <div class="filter-strip" id="articleRubricStrip">
+            <button class="filter-btn active" data-article-filter="all">
+                <span>ყველა რუბრიკა</span>
+                <span style="opacity:0.75;font-family:var(--font-mono);font-size:11px;">{{ articles|length }}</span>
+            </button>
+            {% for rub in rubrics %}
+            <button class="filter-btn" data-article-filter="{{ rub }}">
+                <span>{{ rub }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="articleSearchInput" class="search-input" placeholder="ძებნა სტატიებში...">
+        </div>
+    </div>
+
+    <!-- Front-Page Lead Story -->
+    {% if featured_article %}
+    <article class="lead-story-card article-searchable"
+             data-rubric="{{ featured_article.category }}"
+             data-title="{{ featured_article.title }}"
+             data-sub="{{ featured_article.subtitle or '' }}">
+        <a href="{{ url_for('article_detail', article_id=featured_article.id) }}" class="lead-story-media">
+            {% if featured_article.cover_image %}
+            <img src="{{ media_url(featured_article.cover_image) }}" alt="{{ featured_article.title }}">
+            {% else %}
+            {{ editorial_cover(featured_article.category, featured_article.title) }}
+            {% endif %}
+        </a>
+
+        <div class="lead-story-body">
+            <div class="article-meta-bar">
+                <span class="badge badge-accent">{{ featured_article.category }}</span>
+                {% if featured_article.is_featured %}
+                <span class="badge badge-amber">მთავარი თემა</span>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('article_detail', article_id=featured_article.id) }}">
+                <h2 class="lead-story-title">{{ featured_article.title }}</h2>
+            </a>
+
+            {% if featured_article.subtitle %}
+            <p class="lead-story-excerpt">{{ featured_article.subtitle }}</p>
+            {% else %}
+            <p class="lead-story-excerpt line-clamp-3">{{ featured_article.content }}</p>
+            {% endif %}
+
+            <div class="article-meta-bar" style="padding-top:12px;border-top:1px solid var(--border-subtle);justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span style="color:var(--text-primary);font-weight:700;">{{ featured_article.author }}</span>
+                    <span>· {{ featured_article.created_at.strftime('%d.%m.%Y') }}</span>
+                    <span>· {{ featured_article.reading_time or '3 წთ' }}</span>
+                </div>
+                <a href="{{ url_for('article_detail', article_id=featured_article.id) }}" class="card-read-more">
+                    <span>სრულად წაკითხვა</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </article>
+    {% endif %}
+
+    <!-- Broadsheet Articles Grid -->
+    {% if other_articles %}
+    <div class="articles-grid" id="articlesGrid">
+        {% for art in other_articles %}
+        <article class="article-card article-searchable"
+                 data-rubric="{{ art.category }}"
+                 data-title="{{ art.title }}"
+                 data-sub="{{ art.subtitle or '' }}">
+
+            <a href="{{ url_for('article_detail', article_id=art.id) }}" class="article-card-media img-zoom-wrap">
+                {% if art.cover_image %}
+                <img class="img-zoom" src="{{ media_url(art.cover_image) }}" alt="{{ art.title }}" loading="lazy">
+                {% else %}
+                {{ editorial_cover(art.category, art.title) }}
+                {% endif %}
+            </a>
+
+            <div class="article-card-body">
+                <div class="article-meta-bar">
+                    <span class="card-cat-pill">{{ art.category }}</span>
+                    <span>{{ art.created_at.strftime('%d.%m.%Y') }}</span>
+                    <span>· {{ art.reading_time or '3 წთ' }}</span>
+                </div>
+
+                <a href="{{ url_for('article_detail', article_id=art.id) }}">
+                    <h3 class="article-card-title">{{ art.title }}</h3>
+                </a>
+
+                <p class="article-card-sub">{{ art.subtitle or art.content }}</p>
+
+                <div class="activity-card-footer">
+                    <span style="font-size:12px;color:var(--text-muted);font-weight:600;">
+                        {{ art.author }}
+                        {% if art.views %} · <i class="fa-regular fa-eye"></i> {{ art.views }}{% endif %}
+                    </span>
+                    <a href="{{ url_for('article_detail', article_id=art.id) }}" class="card-read-more">
+                        <span>წაკითხვა</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not other_articles %}
+    <!-- Editorial Rubrics Roadmap (fills the page while the archive grows) -->
+    <div class="rubric-roadmap">
+        <div class="rubric-roadmap-head">
+            <span class="eyebrow-mono">შემდეგი გამოცემები</span>
+            <h3>რუბრიკები, რომლებიც მალე შეივსება</h3>
+        </div>
+        <div class="rubric-roadmap-grid">
+            <div class="rubric-tile">
+                <span class="rubric-tile-icon"><i class="fa-solid fa-microchip"></i></span>
+                <span class="rubric-tile-num">01</span>
+                <h4>ხელოვნური ინტელექტი</h4>
+                <p>მოდელები, მონაცემები და AI-ს პრაქტიკული გამოყენება რეალურ პროდუქტებში.</p>
+            </div>
+            <div class="rubric-tile">
+                <span class="rubric-tile-icon cyan"><i class="fa-solid fa-robot"></i></span>
+                <span class="rubric-tile-num">02</span>
+                <h4>რობოტექნიკა</h4>
+                <p>ჩემპიონატების ჩანაწერები, საინჟინრო გადაწყვეტები და მენტორობის გამოცდილება.</p>
+            </div>
+            <div class="rubric-tile">
+                <span class="rubric-tile-icon violet"><i class="fa-solid fa-atom"></i></span>
+                <span class="rubric-tile-num">03</span>
+                <h4>მეცნიერება და STEM</h4>
+                <p>კვლევები, კონფერენციები და STEM განათლების სიახლეები საქართველოში.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div id="articleEmptySearch" style="display:none;text-align:center;padding:60px 20px;">
+        <div class="empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <h3 style="font-size:17px;margin-bottom:6px;">სტატია ვერ მოიძებნა</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);">სცადეთ სხვა რუბრიკა ან საძიებო სიტყვა.</p>
+    </div>
+
+    {% else %}
+    <!-- Editorial Empty State -->
+    <div class="surface" style="text-align:center;padding:72px 28px;max-width:660px;margin:0 auto;">
+        <div class="empty-icon"><i class="fa-regular fa-newspaper" style="color:var(--accent);"></i></div>
+        <h2 style="font-family:var(--font-serif);font-size:24px;font-weight:800;margin-bottom:10px;">
+            პირველი გამოცემა მზადდება
+        </h2>
+        <p style="font-size:14.5px;color:var(--text-secondary);line-height:1.75;max-width:48ch;margin:0 auto 26px;">
+            აქ მალე გამოქვეყნდება საავტორო სტატიები, ტექნოლოგიური მიმოხილვები, STEM სიახლეები და პოსტები.
+        </p>
+        {% if session.get('admin_logged_in') %}
+        <a href="{{ url_for('admin_new_article') }}" class="btn btn-primary">
+            <i class="fa-solid fa-pen-nib"></i>
+            <span>პირველი სტატიის გამოქვეყნება</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>მთავარ გვერდზე დაბრუნება</span>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

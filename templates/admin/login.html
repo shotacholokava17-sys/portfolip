@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}ავტორიზაცია | ადმინ{% endblock %}
+
+{% block content %}
+<div style="min-height:78vh;display:flex;align-items:center;justify-content:center;padding:48px 20px;position:relative;">
+    <div style="width:100%;max-width:410px;">
+
+        <!-- Brand -->
+        <div style="text-align:center;margin-bottom:32px;">
+            <span class="brand-logo-wrap" style="margin:0 auto 18px;display:inline-flex;">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="choloka" style="height:44px;">
+            </span>
+            <h1 style="font-size:22px;font-weight:900;color:var(--text-primary);">ადმინისტრატორის პანელი</h1>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">პორტფოლიოს შინაარსისა და მედიის მართვა</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="surface" style="padding:32px;box-shadow:var(--shadow-md);">
+            <form action="{{ url_for('admin_login') }}" method="POST" style="display:flex;flex-direction:column;gap:18px;">
+                <div>
+                    <label class="form-label">მომხმარებლის სახელი</label>
+                    <input type="text" name="username" class="form-input" placeholder="admin" required autocomplete="username">
+                </div>
+
+                <div>
+                    <label class="form-label">პაროლი</label>
+                    <input type="password" name="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;margin-top:4px;">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>შესვლა</span>
+                </button>
+            </form>
+        </div>
+
+        <p style="text-align:center;margin-top:20px;font-size:12.5px;color:var(--text-muted);">
+            <a href="{{ url_for('index') }}" style="color:var(--accent);font-weight:700;">
+                <i class="fa-solid fa-arrow-left" style="margin-right:5px;"></i>პორტფოლიოზე დაბრუნება
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

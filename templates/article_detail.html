@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }} | ონლაინ გაზეთი{% endblock %}
+
+{% block progress_bar %}
+<div class="read-progress-bar" id="readProgressBar"></div>
+{% endblock %}
+
+{% block content %}
+<article class="page-section" style="padding:48px 0 92px;">
+    <div class="container" style="max-width:780px;">
+
+        <!-- Top Navigation -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
+            <a href="{{ url_for('articles') }}" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>ონლაინ გაზეთი</span>
+            </a>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="copyArticleLinkBtn">
+                    <i class="fa-solid fa-link"></i>
+                    <span id="copyArticleLinkLabel">ბმულის კოპირება</span>
+                </button>
+                {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_edit_article', article_id=article.id) }}" class="btn btn-edit-ghost btn-sm">
+                    <i class="fa-solid fa-pen"></i> რედაქტირება
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Editorial Header -->
+        <header style="margin-bottom:32px;">
+            <div class="article-meta-bar" style="margin-bottom:16px;">
+                <span class="badge badge-accent">{{ article.category }}</span>
+                <span>{{ article.created_at.strftime('%d.%m.%Y') }}</span>
+                <span>· წაკითხვა: {{ article.reading_time or '3 წთ' }}</span>
+                <span>· <i class="fa-regular fa-eye"></i> {{ article.views or 1 }}</span>
+            </div>
+
+            <h1 style="font-family:var(--font-serif);font-size:clamp(28px, 4.2vw, 44px);font-weight:900;line-height:1.2;color:var(--text-primary);margin-bottom:16px;">
+                {{ article.title }}
+            </h1>
+
+            {% if article.subtitle %}
+            <p style="font-size:17px;line-height:1.7;color:var(--text-secondary);margin-bottom:22px;">
+                {{ article.subtitle }}
+            </p>
+            {% endif %}
+
+            <!-- Author Byline Strip -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-lg);background:var(--bg-surface);border:1px solid var(--border-default);">
+                <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:800;font-size:14px;flex-shrink:0;">
+                    {{ article.author[0].upper() if article.author else 'შ' }}
+                </div>
+                <div>
+                    <div style="font-size:13.5px;font-weight:800;color:var(--text-primary);">{{ article.author }}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">ავტორი · CHOLOKA DIGITAL JOURNAL</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Cover Image -->
+        {% if article.cover_image %}
+        <div style="position:relative;aspect-ratio:16/10;border-radius:var(--r-2xl);overflow:hidden;border:1px solid var(--border-default);box-shadow:var(--shadow-md);margin-bottom:36px;cursor:pointer;background:var(--media-stage);" class="img-zoom-wrap">
+            <img class="img-zoom gallery-thumb"
+                 src="{{ media_url(article.cover_image) }}"
+                 alt="{{ article.title }}"
+                 style="width:100%;height:100%;object-fit:cover;"
+                 data-src="{{ media_url(article.cover_image) }}"
+                 data-caption="{{ article.title }}">
+        </div>
+        {% endif %}
+
+        <!-- Article Body -->
+        <div class="surface" style="padding:36px 38px;margin-bottom:44px;">
+            <div class="article-prose">
+                {% set normalized = (article.content or '').replace('\r\n', '\n').replace('\r', '\n') %}
+                {% for para in normalized.split('\n\n') %}
+                    {% if para.strip() %}
+                    <p>{{ para.strip() }}</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Related Articles -->
+        {% if related_articles %}
+        <section style="padding-top:36px;border-top:1px solid var(--border-subtle);">
+            <h2 style="font-family:var(--font-serif);font-size:21px;font-weight:800;margin-bottom:20px;">
+                სხვა პუბლიკაციები გაზეთიდან
+            </h2>
+            <div class="articles-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;">
+                {% for rel in related_articles %}
+                <a href="{{ url_for('article_detail', article_id=rel.id) }}" class="article-card">
+                    <div class="article-card-body" style="padding:18px;">
+                        <span class="card-cat-pill" style="margin-bottom:6px;width:fit-content;">{{ rel.category }}</span>
+                        <h3 class="article-card-title" style="font-size:15.5px;">{{ rel.title }}</h3>
+                        <div class="article-meta-bar" style="margin-top:auto;padding-top:8px;">
+                            <span>{{ rel.created_at.strftime('%d.%m.%Y') }}</span>
+                            <span>· {{ rel.reading_time or '3 წთ' }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </div>
+</article>
+{% endblock %}

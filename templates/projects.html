@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ambient_img, editorial_cover %}
+{% block title %}პროექტები | შოთა ჭოლოკავა{% endblock %}
+
+{% block content %}
+<div class="page-section" style="padding:60px 0 88px;">
+<div class="container">
+
+    <!-- Header -->
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:44px;padding-bottom:32px;border-bottom:1px solid var(--border-subtle);">
+        <div>
+            <div class="section-tag">SOFTWARE &amp; AI ENGINEERING</div>
+            <h1 class="page-title">ჩემი <span class="accent-highlight">პროექტები</span></h1>
+            <p class="section-sub">
+                პროგრამირების, ვებ-დეველოპმენტის, რობოტექნიკისა და ხელოვნური ინტელექტის მიმართულებით შექმნილი პრაქტიკული პროდუქტები.
+            </p>
+        </div>
+        {% if session.get('admin_logged_in') %}
+        <a href="{{ url_for('admin_new_project') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            <span>ახალი პროექტი</span>
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Projects Grid -->
+    {% if projects %}
+    {% if projects|length == 1 %}
+    {% set proj = projects[0] %}
+    <article class="project-featured-card">
+        <div class="project-media-col">
+            <div class="project-media-frame img-zoom-wrap">
+                {% if proj.cover_image %}
+                {{ ambient_img(media_url(proj.cover_image), proj.title, lazy=false, thumb=true) }}
+                {% else %}
+                {{ editorial_cover('FEATURED PROJECT', proj.title, 'indigo', 'CHOLOKA · LAB') }}
+                {% endif %}
+                <span class="card-year-badge">{{ proj.year }}</span>
+            </div>
+            <div class="project-facts">
+                <div class="project-fact">
+                    <span class="project-fact-label">წელი</span>
+                    <span class="project-fact-value">{{ proj.year }}</span>
+                </div>
+                <div class="project-fact">
+                    <span class="project-fact-label">მიმართულება</span>
+                    <span class="project-fact-value">{{ (proj.tech_stack or 'Engineering').split(',')[0].strip() }}</span>
+                </div>
+                <div class="project-fact">
+                    <span class="project-fact-label">სტატუსი</span>
+                    <span class="project-fact-value"><span class="status-dot" style="width:7px;height:7px;"></span> Live</span>
+                </div>
+            </div>
+        </div>
+        <div class="project-body-col">
+            <span class="eyebrow-mono">FEATURED PROJECT · {{ proj.year }}</span>
+            <h2 class="project-title">{{ proj.title }}</h2>
+            {% if proj.short_desc %}
+            <div class="project-prose">
+                {% set lines = proj.short_desc.replace('\r\n', '\n').replace('\r', '\n').split('\n') %}
+                {% for line in lines %}
+                    {% set l = line.strip() %}
+                    {% if l %}
+                        {% if loop.first %}
+                        <p class="project-lead">{{ l }}</p>
+                        {% elif l|length < 64 and not l.endswith('.') %}
+                        <h3 class="project-subhead"><span class="project-subhead-dot"></span>{{ l }}</h3>
+                        {% else %}
+                        <p>{{ l }}</p>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if proj.tech_stack %}
+            <div style="display:flex;flex-wrap:wrap;gap:7px;padding-top:4px;">
+                {% for tech in proj.tech_stack.split(',') %}
+                <span class="badge-pill">{{ tech.strip() }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="project-actions">
+                {% if proj.demo_link %}
+                <a href="{{ proj.demo_link }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-magnetic>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Live Demo</span>
+                </a>
+                {% endif %}
+                {% if proj.github_link and proj.github_link != proj.demo_link %}
+                <a href="{{ proj.github_link }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                    {% if 'huggingface' in proj.github_link %}
+                    <i class="fa-solid fa-cube"></i><span>Hugging Face</span>
+                    {% else %}
+                    <i class="fa-brands fa-github"></i><span>GitHub</span>
+                    {% endif %}
+                </a>
+                {% endif %}
+                {% if not proj.demo_link and not proj.github_link %}
+                <span class="badge badge-accent">აქტიური საინჟინრო პროექტი</span>
+                {% endif %}
+                {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_edit_project', project_id=proj.id) }}" class="btn btn-edit-ghost btn-sm" style="margin-left:auto;">
+                    <i class="fa-solid fa-pen"></i> რედაქტირება
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% else %}
+    <div class="cards-grid">
+        {% for proj in projects %}
+        <article class="card" style="display:flex;flex-direction:column;">
+
+            <div class="activity-card-img img-zoom-wrap" style="background:var(--media-stage);">
+                {% if proj.cover_image %}
+                {{ ambient_img(media_url(proj.cover_image), proj.title) }}
+                {% else %}
+                {{ editorial_cover('PROJECT', proj.title, 'indigo', 'CHOLOKA · LAB') }}
+                {% endif %}
+                <span class="card-year-badge">{{ proj.year }}</span>
+            </div>
+
+            <div style="padding:22px;flex:1;display:flex;flex-direction:column;gap:12px;">
+                <h2 style="font-size:17.5px;font-weight:800;color:var(--text-primary);line-height:1.35;">{{ proj.title }}</h2>
+                {% if proj.short_desc %}
+                <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;" class="line-clamp-3">{{ proj.short_desc }}</p>
+                {% endif %}
+
+                {% if proj.tech_stack %}
+                <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;margin-top:auto;">
+                    {% for tech in proj.tech_stack.split(',') %}
+                    <span class="badge-pill">{{ tech.strip() }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="padding:15px 22px;border-top:1px solid var(--border-subtle);display:flex;gap:10px;align-items:center;background:var(--bg-subtle-tint);">
+                {% if proj.demo_link %}
+                <a href="{{ proj.demo_link }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Live Demo</span>
+                </a>
+                {% endif %}
+                {% if proj.github_link %}
+                <a href="{{ proj.github_link }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                    <i class="fa-brands fa-github"></i>
+                    <span>GitHub</span>
+                </a>
+                {% endif %}
+                {% if not proj.demo_link and not proj.github_link %}
+                <span style="font-size:12px;color:var(--text-muted);font-weight:600;">ინჟინერიული პროექტი</span>
+                {% endif %}
+                {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_edit_project', project_id=proj.id) }}" class="btn btn-edit-ghost btn-sm" style="margin-left:auto;" title="რედაქტირება">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+                {% endif %}
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="surface" style="text-align:center;padding:72px 24px;">
+        <div class="empty-icon"><i class="fa-solid fa-laptop-code" style="color:var(--accent);"></i></div>
+        <h2 style="font-size:19px;font-weight:800;color:var(--text-primary);margin-bottom:8px;">პროექტების სექცია მალე განახლდება</h2>
+        <p style="font-size:13.5px;color:var(--text-muted);max-width:420px;margin:0 auto 24px;">
+            ახალი პროგრამული და საინჟინრო ნამუშევრები ეტაპობრივად ემატება.
+        </p>
+        {% if session.get('admin_logged_in') %}
+        <a href="{{ url_for('admin_new_project') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            <span>პირველი პროექტის დამატება</span>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,730 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ambient_img, editorial_cover %}
+{% block title %}{{ profile.full_name }} | ტექნოლოგიური პორტფოლიო{% endblock %}
+
+{% block content %}
+
+{# Select spotlight visual: custom Hero photo from Admin > fallback newest real activity photo > hero slide #}
+{% set ns = namespace(spotlight_img=profile.avatar_image, spotlight_cap=profile.full_name) %}
+{% if not ns.spotlight_img and activities %}
+    {% for act in activities %}
+        {% if not ns.spotlight_img and act.cover_image and act.cover_image.lower().endswith(('.jpg', '.jpeg', '.webp')) %}
+            {% set ns.spotlight_img = act.cover_image %}
+            {% set ns.spotlight_cap = act.title %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if not ns.spotlight_img and hero_slides %}
+    {% set ns.spotlight_img = hero_slides[0].image_path %}
+{% endif %}
+
+{% set rotator_list = (profile.hero_roles_rotator or 'STEM ინჟინერი, რობოტექნიკის მენტორი, AI დეველოპერი, ინოვაციების ავტორი').split(',') %}
+{% set cred_list = (profile.credentials_text or 'CERN Masterclass KIU, Millennium 2026 Finalist, MEB Robotics, TBC Tech School, ROCO Top 3').split(',') %}
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     1. SCULPTURAL 3D HERO STAGE — LIGHT-FIRST STUDIO & INTERACTIVE CANVAS
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="hero-section">
+    <div class="hero-grid-pattern"></div>
+    <div class="hero-mesh"></div>
+    <!-- Bespoke 3D Porcelain & Glass Sculptural Ribbon Backdrop -->
+    <div class="hero-3d-art" style="background-image: url('{{ url_for('static', filename='images/hero-3d-ribbon.jpg') }}');"></div>
+    <!-- Interactive Real-Time 3D Orbital Polyhedron Canvas -->
+    <canvas class="hero-3d-canvas" id="hero3dCanvas" aria-hidden="true"></canvas>
+
+    <div class="container">
+        <div class="hero-grid">
+
+            <!-- LEFT: Executive Identity, Kinetic Rotator & Magnetic Actions -->
+            <div>
+                <div class="hero-meta-strip">
+                    {% if profile.status_badge %}
+                    <span class="hero-status-pill">
+                        <span class="status-dot"></span>
+                        <span>{{ profile.status_badge.replace('🟢', '').strip() }}</span>
+                    </span>
+                    {% endif %}
+                    {% if profile.hero_coords %}
+                    <span class="hero-coords">{{ profile.hero_coords }}</span>
+                    {% endif %}
+                </div>
+
+                {% if rotator_list %}
+                <div class="hero-rotator-row">
+                    <span class="hero-rotator-tag">FOCUS</span>
+                    <span class="hero-rotator-viewport">
+                        <span class="hero-rotator-text" id="heroRoleRotator"
+                              data-roles="{{ profile.hero_roles_rotator or 'STEM ინჟინერი, რობოტექნიკის მენტორი, AI დეველოპერი, ინოვაციების ავტორი' }}">
+                            {{ rotator_list[0].strip() }}
+                        </span>
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if profile.title_badge %}
+                <span class="hero-eyebrow" style="display:block;">{{ profile.title_badge }}</span>
+                {% endif %}
+
+                <h1 class="hero-title">
+                    {% if profile.full_name and profile.full_name in (profile.main_heading or '') %}
+                        {{ profile.main_heading.replace(profile.full_name, '') | trim }}<br>
+                        <span class="hero-name-brush"><span class="serif-accent">{{ profile.full_name }}</span></span>
+                    {% else %}
+                        {{ profile.main_heading }}
+                    {% endif %}
+                </h1>
+
+                {% if profile.hero_lead %}
+                <p class="hero-lead">{{ profile.hero_lead }}</p>
+                {% endif %}
+
+                <div class="hero-actions">
+                    <a href="#activities" class="btn btn-primary" data-magnetic>
+                        <span>მიღწევების ნახვა</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="{{ url_for('articles') }}" class="btn btn-secondary">
+                        <i class="fa-regular fa-newspaper"></i>
+                        <span>ონლაინ გაზეთი</span>
+                    </a>
+                    <button type="button" class="btn btn-ghost" data-open-email-modal>
+                        <i class="fa-regular fa-envelope"></i>
+                        <span>ელ-ფოსტა</span>
+                    </button>
+                    {% if session.get('admin_logged_in') %}
+                    <a href="{{ url_for('admin_profile') }}#sec-hero" class="btn btn-edit-ghost btn-sm" title="Hero სექციის რედაქტირება">
+                        <i class="fa-solid fa-pen"></i> რედაქტირება
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- RIGHT: Interactive 3D Perspective Tilt Studio Stage ("სახე") -->
+            <div class="hero-stage">
+                <div class="hero-stage-frame" data-tilt-3d>
+                    <div class="tilt-glare" aria-hidden="true"></div>
+                    <span class="corner-mark corner-tl"></span>
+                    <span class="corner-mark corner-br"></span>
+
+                    <!-- Sleek Studio Identity Bar (Unobstructed Visual Below) -->
+                    <div class="stage-header-bar">
+                        <div class="stage-header-identity">
+                            <div class="stage-header-name">
+                                <span>{{ profile.full_name }}</span>
+                                <i class="fa-solid fa-circle-check" style="color:var(--accent);font-size:13px;"></i>
+                            </div>
+                            <div class="stage-header-sub">
+                                {{ profile.school_info }}{% if profile.location_text %} · {{ profile.location_text }}{% endif %}
+                            </div>
+                        </div>
+                        {% if profile.spotlight_badge %}
+                        <span class="stage-header-badge">
+                            <i class="fa-solid fa-star"></i>
+                            <span>{{ profile.spotlight_badge }}</span>
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if ns.spotlight_img %}
+                    <div class="stage-visual gallery-thumb"
+                         data-src="{{ media_url(ns.spotlight_img) }}"
+                         data-caption="{{ ns.spotlight_cap }}">
+                        {{ ambient_img(media_url(ns.spotlight_img), profile.full_name, lazy=false) }}
+                        <span class="stage-expand-pill" aria-hidden="true">
+                            <i class="fa-solid fa-expand"></i>
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Sculpted 2x2 Credential Mosaic with Crisp Category Eyebrows -->
+                    <div class="stage-mosaic">
+                        {% if profile.role_1 %}
+                        <div class="mosaic-tile">
+                            <span class="mosaic-icon"><i class="fa-solid fa-robot"></i></span>
+                            <div class="mosaic-content">
+                                <span class="mosaic-kicker">ROBOTICS</span>
+                                <span class="mosaic-text">{{ profile.role_1 }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if profile.role_2 %}
+                        <div class="mosaic-tile">
+                            <span class="mosaic-icon cyan"><i class="fa-solid fa-microchip"></i></span>
+                            <div class="mosaic-content">
+                                <span class="mosaic-kicker">AI &amp; TECH</span>
+                                <span class="mosaic-text">{{ profile.role_2 }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if profile.role_3 %}
+                        <div class="mosaic-tile">
+                            <span class="mosaic-icon amber"><i class="fa-solid fa-trophy"></i></span>
+                            <div class="mosaic-content">
+                                <span class="mosaic-kicker">CODING</span>
+                                <span class="mosaic-text">{{ profile.role_3 }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if profile.role_4 %}
+                        <div class="mosaic-tile">
+                            <span class="mosaic-icon emerald"><i class="fa-solid fa-shield-halved"></i></span>
+                            <div class="mosaic-content">
+                                <span class="mosaic-kicker">ATHLETICS</span>
+                                <span class="mosaic-text">{{ profile.role_4 }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Subtle Architectural Scroll Telemetry Cue -->
+        <div class="hero-scroll-cue">
+            <span>CHOLOKA ENGINEERING &amp; RESEARCH PORTFOLIO</span>
+            <a href="#impact" class="scroll-cue-link">
+                <span class="scroll-mouse"></span>
+                <span>გადაახვიეთ შედეგებისთვის</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     1.5 SEAMLESS INFINITE INSTITUTIONAL PRESTIGE MARQUEE RIBBON
+═══════════════════════════════════════════════════════════════════════ -->
+<div class="marquee-band" aria-label="აღიარება და პლატფორმები">
+    <div class="marquee-track">
+        {% for _ in range(4) %}
+            {% for item in cred_list %}
+                {% if item.strip() %}
+                <span class="marquee-item">
+                    <span class="marquee-diamond"></span>
+                    <span>{{ item.strip() }}</span>
+                </span>
+                {% endif %}
+            {% endfor %}
+            <span class="marquee-item">
+                <span class="marquee-diamond"></span>
+                <span>EDUCATIONAL ROBOTICS ASSOCIATION</span>
+            </span>
+            <span class="marquee-item">
+                <span class="marquee-diamond"></span>
+                <span>ROTECH KUTAISI</span>
+            </span>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     2. SCULPTURAL 3D BENTO SHOWCASE ("შედეგები და მოდელირებული მიმართულებები")
+═══════════════════════════════════════════════════════════════════════ -->
+<section id="impact" class="impact-section">
+    <div class="container">
+
+        <div class="section-header reveal" style="margin-bottom:38px;">
+            <div>
+                <div class="section-tag">01 // შედეგები და გავლენა</div>
+                <h2 class="page-title">
+                    დადასტურებული <span class="serif-accent">შედეგები</span>
+                </h2>
+                <p class="section-sub">
+                    საერთაშორისო ჩემპიონატები, სამეცნიერო კვლევითი გამარჯვებები, მენტორობა და პრაქტიკული საინჟინრო პროდუქტები.
+                </p>
+            </div>
+            {% if session.get('admin_logged_in') %}
+            <a href="{{ url_for('admin_profile') }}#sec-impact" class="btn btn-edit-ghost btn-sm">
+                <i class="fa-solid fa-pen"></i> ბარათების შეცვლა
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="bento-grid reveal">
+            <!-- Row 1: Asymmetric High-Contrast Metrics -->
+            <div class="bento-card bento-span-5 bento-midnight">
+                <div class="bento-kicker">
+                    <span>01 / PORTFOLIO IMPACT</span>
+                    <i class="fa-solid fa-arrow-trend-up" style="color:#A5B4FC;"></i>
+                </div>
+                <div>
+                    <div class="bento-big-num" data-count-text="{{ profile.stat_1_val }}">{{ profile.stat_1_val }}</div>
+                    <div class="bento-title" style="margin-bottom:8px;">{{ profile.stat_1_lbl }}</div>
+                    {% if profile.stat_1_desc %}
+                    <p class="bento-desc">{{ profile.stat_1_desc }}</p>
+                    {% endif %}
+                </div>
+                <span class="bento-pill-dark">
+                    <span class="status-dot" style="width:6px;height:6px;"></span>
+                    <span data-count-text="{{ activities|length }}">{{ activities|length }}</span> არქივირებული ჩანაწერი
+                </span>
+            </div>
+
+            <div class="bento-card bento-span-4 bento-lavender">
+                <div class="bento-kicker">
+                    <span>02 / NATIONAL RESEARCH</span>
+                    <i class="fa-solid fa-trophy" style="color:var(--accent);"></i>
+                </div>
+                <div>
+                    <div class="bento-big-num" style="color:var(--accent);">{{ profile.stat_2_val }}</div>
+                    <div class="bento-title" style="margin-bottom:8px;">{{ profile.stat_2_lbl }}</div>
+                    {% if profile.stat_2_desc %}
+                    <p class="bento-desc">{{ profile.stat_2_desc }}</p>
+                    {% endif %}
+                </div>
+                <span class="bento-foot">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>ეროვნული დონის აღიარება</span>
+                </span>
+            </div>
+
+            <div class="bento-card bento-span-3 bento-glacier">
+                <div class="bento-kicker">
+                    <span>03 / SCIENCE</span>
+                    <i class="fa-solid fa-atom" style="color:var(--cyan);"></i>
+                </div>
+                <div>
+                    <div class="bento-big-num" style="color:var(--cyan);" data-count-text="{{ profile.stat_3_val }}">{{ profile.stat_3_val }}</div>
+                    <div class="bento-title" style="margin-bottom:8px;">{{ profile.stat_3_lbl }}</div>
+                    {% if profile.stat_3_desc %}
+                    <p class="bento-desc">{{ profile.stat_3_desc }}</p>
+                    {% endif %}
+                </div>
+                <span class="bento-foot cyan">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>საერთაშორისო კვლევა</span>
+                </span>
+            </div>
+
+            <!-- Row 2: Three Bespoke 3D Studio Modeled Engineering Pillars -->
+            {% if profile.pillar_1_title %}
+            <div class="bento-card bento-span-4 pillar-3d-card">
+                <div class="pillar-3d-stage">
+                    <span class="pillar-3d-badge">01 // ROBOTICS</span>
+                    <img src="{{ url_for('static', filename='images/pillar-robotics-3d.jpg') }}"
+                         alt="{{ profile.pillar_1_title }}" class="pillar-3d-img" loading="lazy">
+                </div>
+                <div class="pillar-3d-body">
+                    <h3 class="bento-title">{{ profile.pillar_1_title }}</h3>
+                    <p class="bento-desc">{{ profile.pillar_1_desc }}</p>
+                    <a href="#activities" class="pillar-3d-link">ჩემპიონატები და შედეგები <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if profile.pillar_2_title %}
+            <div class="bento-card bento-span-4 pillar-3d-card">
+                <div class="pillar-3d-stage">
+                    <span class="pillar-3d-badge" style="color:#0284C7;">02 // AI &amp; CODE</span>
+                    <img src="{{ url_for('static', filename='images/pillar-ai-3d.jpg') }}"
+                         alt="{{ profile.pillar_2_title }}" class="pillar-3d-img" loading="lazy">
+                </div>
+                <div class="pillar-3d-body">
+                    <h3 class="bento-title">{{ profile.pillar_2_title }}</h3>
+                    <p class="bento-desc">{{ profile.pillar_2_desc }}</p>
+                    <a href="{{ url_for('projects') }}" class="pillar-3d-link">პროგრამული პროექტები <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if profile.pillar_3_title %}
+            <div class="bento-card bento-span-4 pillar-3d-card">
+                <div class="pillar-3d-stage">
+                    <span class="pillar-3d-badge" style="color:#7C3AED;">03 // INNOVATION</span>
+                    <img src="{{ url_for('static', filename='images/pillar-innovation-3d.jpg') }}"
+                         alt="{{ profile.pillar_3_title }}" class="pillar-3d-img" loading="lazy">
+                </div>
+                <div class="pillar-3d-body">
+                    <h3 class="bento-title">{{ profile.pillar_3_title }}</h3>
+                    <p class="bento-desc">{{ profile.pillar_3_desc }}</p>
+                    <a href="#about-section" class="pillar-3d-link">ხედვა და გზა <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     3. EDITORIAL BIOGRAPHY, SHOWCASE CAROUSEL & TIMELINE
+═══════════════════════════════════════════════════════════════════════ -->
+<section id="about-section" class="about-section">
+    <div class="container">
+
+        <div class="section-header reveal" style="margin-bottom:44px;">
+            <div>
+                <div class="section-tag">02 // ბიოგრაფია და ხედვა</div>
+                <h2 class="page-title">
+                    ჩემი გზა <span class="serif-accent">ინოვაციებში</span>
+                </h2>
+                <p class="section-sub">
+                    ქუთაისიდან საერთაშორისო სამეცნიერო და საინჟინრო ასპარეზამდე — პერსონალური ისტორია და პროფესიული მიზნები.
+                </p>
+            </div>
+            {% if session.get('admin_logged_in') %}
+            <a href="{{ url_for('admin_profile') }}#sec-bio" class="btn btn-edit-ghost btn-sm">
+                <i class="fa-solid fa-pen"></i> ბიოგრაფიის შეცვლა
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="about-grid">
+            <div class="story-column reveal">
+                {% if profile.mission_quote %}
+                <blockquote class="mission-quote">{{ profile.mission_quote }}</blockquote>
+                {% endif %}
+
+                <div class="story-paragraphs">
+                    {% set clean_bio = (profile.bio_text or '').replace('\r\n', '\n').replace('\r', '\n') %}
+                    {% set paragraphs = clean_bio.split('\n\n') %}
+                    {% for p in paragraphs %}
+                        {% if p.strip() %}
+                        <p class="story-paragraph">{{ p.strip() }}</p>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="about-visual-col reveal">
+                <div class="photo-frame-card">
+                    <div class="photo-frame-head">
+                        <span class="photo-frame-label">
+                            <i class="fa-solid fa-images" style="color:var(--accent);"></i>
+                            ბრენდი და კადრები
+                        </span>
+                        {% if session.get('admin_logged_in') %}
+                        <a href="{{ url_for('admin_dashboard') }}" style="font-size:11.5px;font-weight:700;color:var(--accent);">+ მართვა</a>
+                        {% endif %}
+                    </div>
+
+                    <div class="photo-frame-inner" id="aboutPhotoCarousel">
+                        {% if hero_slides %}
+                            {% for slide in hero_slides %}
+                            <img src="{{ media_url(slide.image_path) }}"
+                                 alt="{{ slide.caption or profile.full_name }}"
+                                 class="photo-slide-img {% if loop.first %}active{% endif %}"
+                                 data-caption="{{ slide.caption or 'შოთა ჭოლოკავა — STEM, Robotics & ROTECH' }}">
+                            {% endfor %}
+
+                            {% if hero_slides|length > 1 %}
+                            <div class="photo-frame-controls">
+                                <button class="photo-ctrl-btn" id="photoPrevBtn" aria-label="წინა"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button class="photo-ctrl-btn" id="photoNextBtn" aria-label="შემდეგი"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                            <div class="photo-frame-dots">
+                                {% for slide in hero_slides %}
+                                <button class="photo-dot-item {% if loop.first %}active{% endif %}" data-idx="{{ loop.index0 }}" aria-label="სლაიდი {{ loop.index }}"></button>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--text-muted);font-size:12.5px;padding:24px;text-align:center;">
+                                <i class="fa-solid fa-images" style="font-size:26px;color:var(--accent);"></i>
+                                <span>კარუსელის ფოტოები იმართება ადმინ პანელიდან</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="photo-frame-caption" id="photoCaptionText">
+                        <i class="fa-solid fa-circle-dot" style="color:var(--accent);font-size:10px;"></i>
+                        <span>{{ hero_slides[0].caption if (hero_slides and hero_slides[0].caption) else 'შოთა ჭოლოკავა — STEM, Robotics & ROTECH' }}</span>
+                    </div>
+                </div>
+
+                <div class="timeline-card">
+                    <div class="timeline-card-title">
+                        <i class="fa-solid fa-route" style="color:var(--accent);"></i>
+                        ძირითადი ეტაპები
+                    </div>
+                    <div class="timeline-list">
+                        {% if profile.timeline_1_text %}
+                        <div class="timeline-item">
+                            <span class="timeline-node"></span>
+                            <span class="timeline-year">{{ profile.timeline_1_year }}</span>
+                            <div class="timeline-text">{{ profile.timeline_1_text }}</div>
+                        </div>
+                        {% endif %}
+                        {% if profile.timeline_2_text %}
+                        <div class="timeline-item">
+                            <span class="timeline-node"></span>
+                            <span class="timeline-year">{{ profile.timeline_2_year }}</span>
+                            <div class="timeline-text">{{ profile.timeline_2_text }}</div>
+                        </div>
+                        {% endif %}
+                        {% if profile.timeline_3_text %}
+                        <div class="timeline-item">
+                            <span class="timeline-node"></span>
+                            <span class="timeline-year">{{ profile.timeline_3_year }}</span>
+                            <div class="timeline-text">{{ profile.timeline_3_text }}</div>
+                        </div>
+                        {% endif %}
+                        {% if profile.timeline_4_text %}
+                        <div class="timeline-item">
+                            <span class="timeline-node"></span>
+                            <span class="timeline-year">{{ profile.timeline_4_year }}</span>
+                            <div class="timeline-text">{{ profile.timeline_4_text }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="about-quick-card">
+                    <div class="about-quick-head">
+                        <span class="eyebrow-mono">CORE FOCUS &amp; AVAILABILITY</span>
+                        <span class="about-quick-dot"><span class="status-dot" style="width:6px;height:6px;"></span> 2026</span>
+                    </div>
+                    <div class="about-quick-chips">
+                        <span class="badge-pill">Robotics &amp; STEM</span>
+                        <span class="badge-pill">Python &amp; AI</span>
+                        <span class="badge-pill">Lab Mentorship</span>
+                        <span class="badge-pill">{{ profile.location_text or 'ქუთაისი' }}</span>
+                    </div>
+                    <button type="button" class="about-quick-cta" data-open-email-modal>
+                        <span>პირდაპირი კომუნიკაცია ელ-ფოსტით</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     4. ONLINE NEWSPAPER PREVIEW ("ონლაინ გაზეთი")
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="newspaper-section">
+    <div class="container">
+        <div class="section-header reveal">
+            <div>
+                <div class="section-tag">03 // ონლაინ გაზეთი</div>
+                <h2 class="page-title">
+                    სტატიები და <span class="serif-accent">პუბლიკაციები</span>
+                </h2>
+                <p class="section-sub">
+                    ტექნოლოგიური ბლოგი, სამეცნიერო ანალიტიკა, კვლევები და საავტორო პოსტები.
+                </p>
+            </div>
+            <a href="{{ url_for('articles') }}" class="btn btn-secondary btn-sm">
+                <i class="fa-regular fa-newspaper"></i>
+                <span>გაზეთის გახსნა</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        {% if latest_articles %}
+        <div class="articles-grid reveal{% if latest_articles|length == 1 %} is-single{% endif %}">
+            {% for art in latest_articles %}
+            <article class="article-card">
+                <a href="{{ url_for('article_detail', article_id=art.id) }}" class="article-card-media img-zoom-wrap">
+                    {% if art.cover_image %}
+                    <img class="img-zoom" src="{{ media_url(art.cover_image) }}" alt="{{ art.title }}" loading="lazy">
+                    {% else %}
+                    {{ editorial_cover(art.category, art.title) }}
+                    {% endif %}
+                </a>
+                <div class="article-card-body">
+                    <div class="article-meta-bar">
+                        <span class="card-cat-pill">{{ art.category }}</span>
+                        <span>{{ art.created_at.strftime('%d.%m.%Y') }}</span>
+                        <span>· {{ art.reading_time or '3 წთ' }}</span>
+                    </div>
+                    <a href="{{ url_for('article_detail', article_id=art.id) }}">
+                        <h3 class="article-card-title">{{ art.title }}</h3>
+                    </a>
+                    {% if art.subtitle %}
+                    <p class="article-card-sub">{{ art.subtitle }}</p>
+                    {% endif %}
+                    <div class="activity-card-footer">
+                        <span style="font-size:12px;color:var(--text-muted);font-weight:600;">{{ art.author }}</span>
+                        <a href="{{ url_for('article_detail', article_id=art.id) }}" class="card-read-more">
+                            <span>წაკითხვა</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bento-card bento-lavender reveal" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:30px 34px;gap:20px;">
+            <div style="max-width:56ch;">
+                <span class="eyebrow-mono" style="margin-bottom:8px;">CHOLOKA DIGITAL JOURNAL · EDITION 2026</span>
+                <h3 style="font-family:var(--font-serif);font-size:22px;font-weight:800;margin-bottom:6px;">
+                    ტექნოლოგიური ონლაინ გაზეთი მზად არის პუბლიკაციებისთვის
+                </h3>
+                <p style="font-size:14px;color:var(--text-secondary);line-height:1.7;">
+                    სტატიები ხელოვნურ ინტელექტზე, რობოტექნიკაზე, საინჟინრო გამოცდილებასა და სიახლეებზე მალე გამოქვეყნდება.
+                </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="{{ url_for('articles') }}" class="btn btn-secondary">
+                    <i class="fa-regular fa-newspaper"></i>
+                    <span>გაზეთის გვერდი</span>
+                </a>
+                {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_new_article') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-pen-nib"></i>
+                    <span>სტატიის დამატება</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     5. VERIFIED ACTIVITIES & ACHIEVEMENTS ARCHIVE
+═══════════════════════════════════════════════════════════════════════ -->
+<section id="activities" class="page-section">
+    <div class="container">
+
+        <div class="section-header reveal">
+            <div>
+                <div class="section-tag">04 // პორტფოლიოს არქივი</div>
+                <h2 class="page-title">
+                    აქტივობები და <span class="serif-accent">მიღწევები</span>
+                </h2>
+                <p class="section-sub">
+                    დოკუმენტირებული კონფერენციები, ოლიმპიადები, ვორკშოპები და STEM ინიციატივები.
+                </p>
+            </div>
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="ძებნა სათაურით ან თემით...">
+            </div>
+        </div>
+
+        <div class="filter-toolbar reveal">
+            <div class="filter-strip">
+                <button class="filter-btn active" data-filter="all">
+                    <span>ყველა</span>
+                    <span style="opacity:0.75;font-family:var(--font-mono);font-size:11px;">{{ activities|length }}</span>
+                </button>
+                {% for cat in categories %}
+                <button class="filter-btn" data-filter="{{ cat.name }}">
+                    {% if cat.icon == 'cpu' %}<i class="fa-solid fa-robot" style="color:var(--accent);"></i>
+                    {% elif cat.icon == 'code' %}<i class="fa-solid fa-code" style="color:var(--cyan);"></i>
+                    {% elif cat.icon == 'trophy' %}<i class="fa-solid fa-trophy" style="color:var(--amber);"></i>
+                    {% elif cat.icon == 'presentation' %}<i class="fa-solid fa-chalkboard-user" style="color:var(--violet);"></i>
+                    {% elif cat.icon == 'activity' %}<i class="fa-solid fa-volleyball" style="color:var(--emerald);"></i>
+                    {% else %}<i class="fa-solid fa-graduation-cap" style="color:var(--accent);"></i>
+                    {% endif %}
+                    <span>{{ cat.name }}</span>
+                </button>
+                {% endfor %}
+            </div>
+            <div class="results-counter" id="resultsCounter">
+                სულ {{ activities|length }} ჩანაწერი
+            </div>
+        </div>
+
+        <div id="emptyState" style="display:none;text-align:center;padding:64px 20px;">
+            <div class="empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <h3 style="font-size:17px;margin-bottom:6px;">შესაბამისი აქტივობა ვერ მოიძებნა</h3>
+            <p style="color:var(--text-muted);font-size:13.5px;">სცადეთ სხვა საძიებო სიტყვა ან კატეგორია.</p>
+        </div>
+
+        <div class="cards-grid" id="portfolioGrid">
+            {% for act in activities %}
+            {% set card_excerpt = (act.short_desc or act.content or '').strip() %}
+            <article class="activity-card"
+                     data-category="{{ act.category }}"
+                     data-title="{{ act.title }}"
+                     data-desc="{{ card_excerpt }}"
+                     {% if loop.index > 12 %}data-extra="true" style="display:none;"{% endif %}>
+
+                <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="activity-card-img img-zoom-wrap">
+                    {% if act.cover_image %}
+                    {{ ambient_img(media_url(act.cover_image), act.title) }}
+                    {% else %}
+                    {{ editorial_cover(act.category, act.title, 'glacier', 'CHOLOKA · ARCHIVE') }}
+                    {% endif %}
+                </a>
+
+                <div class="activity-card-body">
+                    <div class="card-eyebrow-row">
+                        <span class="card-cat-pill">{{ act.category }}</span>
+                        <div class="card-eyebrow-right">
+                            <span class="card-year-inline">{{ act.year }}</span>
+                            <span class="card-meta">
+                                <i class="fa-regular fa-images"></i>
+                                {{ act.gallery_images|length + (1 if act.cover_image else 0) }}
+                                {% if act.attachments %}
+                                <span class="card-meta-sep">·</span>
+                                <i class="fa-solid fa-paperclip"></i>
+                                {{ act.attachments|length }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('activity_detail', activity_id=act.id) }}">
+                        <h3 class="activity-card-title">{{ act.title }}</h3>
+                    </a>
+
+                    {% if card_excerpt %}
+                    <p class="activity-card-desc">{{ card_excerpt }}</p>
+                    {% endif %}
+
+                    <div class="activity-card-footer">
+                        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);">
+                            #{{ '%02d' % loop.index }}
+                        </span>
+                        <a href="{{ url_for('activity_detail', activity_id=act.id) }}" class="card-read-more">
+                            <span>ვრცლად</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if activities|length > 12 %}
+        <div class="load-more-wrap" id="loadMoreWrap">
+            <button type="button" class="btn btn-secondary" id="loadMoreBtn" style="padding:12px 28px;">
+                <span>ყველა აქტივობის ჩვენება (კიდევ {{ activities|length - 12 }})</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     6. EXECUTIVE MIDNIGHT COLLABORATION BANNER
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-banner reveal">
+            <span class="bento-pill-dark">თანამშრომლობა და კონტაქტი</span>
+            <h2 class="cta-title">{{ profile.cta_title or 'მზად ვარ ახალი ტექნოლოგიური გამოწვევებისთვის' }}</h2>
+            <p class="cta-sub">{{ profile.cta_subtitle or '' }}</p>
+            <div class="cta-actions">
+                <button type="button" class="btn btn-white" data-open-email-modal data-magnetic>
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>ელ-ფოსტით დაკავშირება</span>
+                </button>
+                {% if site_profile.show_chat_widget %}
+                <button type="button" class="btn btn-white-outline" id="openChatFromCta">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    <span>ჩატში მიწერა</span>
+                </button>
+                {% endif %}
+                <a href="{{ url_for('articles') }}" class="btn btn-white-outline">
+                    <i class="fa-regular fa-newspaper"></i>
+                    <span>ონლაინ გაზეთი</span>
+                </a>
+                <a href="{{ url_for('projects') }}" class="btn btn-white-outline">
+                    <i class="fa-solid fa-code"></i>
+                    <span>პროექტები</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

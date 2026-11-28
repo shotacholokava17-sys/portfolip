@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}დიპლომები და სერტიფიკატები | შოთა ჭოლოკავა{% endblock %}
+
+{% block content %}
+<div class="page-section" style="padding:60px 0 88px;">
+<div class="container">
+
+    <!-- Header -->
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:44px;padding-bottom:32px;border-bottom:1px solid var(--border-subtle);">
+        <div>
+            <div class="section-tag amber">HONORS &amp; CREDENTIALS</div>
+            <h1 class="page-title">დიპლომები და <span class="accent-highlight">სერტიფიკატები</span></h1>
+            <p class="section-sub">
+                ეროვნულ და საერთაშორისო ოლიმპიადებში, სამეცნიერო კონფერენციებსა და ტექნოლოგიურ აკადემიებში მოპოვებული აღიარებები.
+            </p>
+        </div>
+        {% if session.get('admin_logged_in') %}
+        <a href="{{ url_for('admin_new_certificate') }}" class="btn btn-amber">
+            <i class="fa-solid fa-plus"></i>
+            <span>ახალი სერტიფიკატი</span>
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Certificates Grid -->
+    {% if certificates %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;">
+        {% for cert in certificates %}
+        <article class="card" style="display:flex;flex-direction:column;">
+
+            <div style="position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--bg-elevated);cursor:pointer;border-bottom:1px solid var(--border-subtle);" class="img-zoom-wrap">
+                {% if cert.image_path %}
+                <img class="img-zoom gallery-thumb"
+                     src="{{ media_url(cert.image_path) }}" alt="{{ cert.title }}"
+                     style="width:100%;height:100%;object-fit:contain;padding:10px;"
+                     data-src="{{ media_url(cert.image_path) }}"
+                     data-caption="{{ cert.title }}{% if cert.issuer %} — {{ cert.issuer }}{% endif %}">
+                {% else %}
+                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--amber-soft);color:var(--amber);">
+                    <i class="fa-solid fa-certificate"></i>
+                </div>
+                {% endif %}
+
+                <span class="card-year-badge">{{ cert.year }}</span>
+            </div>
+
+            <div style="padding:20px 22px;flex:1;display:flex;flex-direction:column;gap:8px;">
+                <h2 style="font-size:15.5px;font-weight:800;color:var(--text-primary);line-height:1.4;">{{ cert.title }}</h2>
+                {% if cert.issuer %}
+                <p style="font-size:12px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px;">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>{{ cert.issuer }}</span>
+                </p>
+                {% endif %}
+                {% if cert.short_desc %}
+                <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;" class="line-clamp-3">{{ cert.short_desc }}</p>
+                {% endif %}
+            </div>
+
+            <div style="padding:14px 22px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;justify-content:space-between;align-items:center;background:var(--bg-subtle-tint);">
+                {% if cert.image_path %}
+                <button class="btn btn-secondary btn-sm gallery-thumb"
+                        data-src="{{ media_url(cert.image_path) }}"
+                        data-caption="{{ cert.title }}"
+                        style="flex:1;">
+                    <i class="fa-solid fa-expand"></i>
+                    <span>სრული ზომით ნახვა</span>
+                </button>
+                {% else %}
+                <span style="font-size:12px;color:var(--text-muted);">ფოტო არ არის ატვირთული</span>
+                {% endif %}
+                {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_edit_certificate', cert_id=cert.id) }}" class="btn btn-edit-ghost btn-sm" title="რედაქტირება">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+                {% endif %}
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    {% set creds = (site_profile.credentials_text or 'CERN Masterclass KIU, Millennium 2026 Finalist, MEB Robotics, TBC Tech School, ROCO Top 3').split(',') %}
+    <div class="cred-wall">
+        <div class="cred-wall-intro">
+            <img src="{{ url_for('static', filename='images/pillar-innovation-3d.jpg') }}" alt="" class="cred-wall-art" aria-hidden="true">
+            <div>
+                <span class="eyebrow-mono">VERIFIED RECOGNITION</span>
+                <h2 class="cred-wall-title">აღიარებები და <span class="serif-accent">აკადემიური გზა</span></h2>
+                <p class="cred-wall-sub">
+                    დიპლომების ციფრული ასლები ეტაპობრივად ემატება. მანამდე — ძირითადი პლატფორმები და ორგანიზაციები, სადაც შედეგები იქნა მიღწეული.
+                </p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <a href="{{ url_for('index') }}#activities" class="btn btn-primary btn-sm" data-magnetic>
+                        <span>მიღწევების არქივი</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    {% if session.get('admin_logged_in') %}
+                    <a href="{{ url_for('admin_new_certificate') }}" class="btn btn-amber btn-sm">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>სერტიფიკატის დამატება</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="cred-wall-grid">
+            {% for c in creds %}{% if c.strip() %}
+            <div class="cred-tile">
+                <span class="cred-tile-seal"><i class="fa-solid fa-award"></i></span>
+                <span class="cred-tile-num">{{ '%02d' % loop.index }}</span>
+                <span class="cred-tile-name">{{ c.strip() }}</span>
+                <span class="cred-tile-meta"><i class="fa-solid fa-circle-check"></i> დადასტურებული შედეგი</span>
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

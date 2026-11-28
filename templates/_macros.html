@@ -1,0 +1,29 @@
+{# ═══════════════════════════════════════════════════════════════════════
+   CHOLOKA DESIGN MACROS — Ambient Media & Editorial Covers (v9)
+═══════════════════════════════════════════════════════════════════════ #}
+
+{# Ambient media: the full image is shown uncropped (contain) over a softly
+   blurred, color-matched copy of itself — no posters/certificates get cut. #}
+{% macro ambient_img(src, alt='', lazy=true, extra_class='', thumb=false, caption='') -%}
+<span class="ambient-media {{ extra_class }}">
+    <img class="ambient-bg" src="{{ src }}" alt="" aria-hidden="true"{% if lazy %} loading="lazy"{% endif %}>
+    <img class="ambient-fg img-zoom{% if thumb %} gallery-thumb{% endif %}" src="{{ src }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %}{% if thumb %} data-src="{{ src }}" data-caption="{{ caption or alt }}"{% endif %}>
+</span>
+{%- endmacro %}
+
+{# Designed typographic cover used whenever no photo was uploaded. #}
+{% macro editorial_cover(kicker='', title='', variant='indigo', label='CHOLOKA · JOURNAL') -%}
+<span class="editorial-cover ec-{{ variant }}" aria-hidden="true">
+    <span class="ec-grid"></span>
+    <span class="ec-orb ec-orb-a"></span>
+    <span class="ec-orb ec-orb-b"></span>
+    <span class="ec-top">
+        <span class="ec-mark">&lt;/&gt;</span>
+        <span class="ec-label">{{ label }}</span>
+    </span>
+    <span class="ec-body">
+        {% if kicker %}<span class="ec-kicker">{{ kicker }}</span>{% endif %}
+        {% if title %}<span class="ec-title">{{ title }}</span>{% endif %}
+    </span>
+</span>
+{%- endmacro %}

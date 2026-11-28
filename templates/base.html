@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ka" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}შოთა ჭოლოკავა | ტექნოლოგიური პორტფოლიო{% endblock %}</title>
+    <meta name="description" content="შოთა ჭოლოკავა — STEM ინჟინერი, რობოტექნიკის მენტორი, AI დეველოპერი. პორტფოლიო, პროექტები და ონლაინ გაზეთი.">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Design System v12 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}?v=12">
+
+    <!-- Light-first theme init -->
+    <script>
+        (function(){
+            var t = localStorage.getItem('portfolio-theme-v6') || 'light';
+            document.documentElement.classList.add(t === 'dark' ? 'dark' : 'light');
+        })();
+    </script>
+</head>
+<body>
+
+{% block progress_bar %}{% endblock %}
+
+<!-- ════════════════════ FLOATING GLASS CAPSULE NAVBAR ════════════════════ -->
+<div class="nav-shell">
+    <header class="navbar" id="mainNav">
+        <div class="navbar-inner">
+            <a href="{{ url_for('index') }}" class="navbar-brand" aria-label="მთავარი გვერდი">
+                <span class="brand-logo-wrap">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="choloka">
+                </span>
+                <span class="navbar-brand-divider"></span>
+                <div class="navbar-brand-meta">
+                    <span class="navbar-brand-name">შოთა ჭოლოკავა</span>
+                    <span class="navbar-brand-sub">STEM · AI · Robotics</span>
+                </div>
+            </a>
+
+            <nav class="navbar-nav" aria-label="მთავარი ნავიგაცია">
+                <a href="{{ url_for('index') }}" class="nav-link">მთავარი</a>
+                <a href="{{ url_for('index') }}#impact" class="nav-link">შედეგები</a>
+                <a href="{{ url_for('index') }}#about-section" class="nav-link">შესახებ</a>
+                <a href="{{ url_for('index') }}#activities" class="nav-link">აქტივობები</a>
+                <a href="{{ url_for('articles') }}" class="nav-link">გაზეთი</a>
+                <a href="{{ url_for('projects') }}" class="nav-link">პროექტები</a>
+                <a href="{{ url_for('certificates') }}" class="nav-link">სერტიფიკატები</a>
+                {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-link nav-link-admin">
+                    <i class="fa-solid fa-sliders"></i> პანელი
+                </a>
+                <a href="{{ url_for('admin_logout') }}" class="nav-link" style="color:var(--rose);" title="გასვლა">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="navbar-actions">
+                <button type="button" class="nav-contact-pill" data-open-email-modal>
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>კონტაქტი</span>
+                </button>
+                <button class="theme-toggle" id="themeToggleBtn" aria-label="თემის შეცვლა" title="ღია / მუქი რეჟიმი">
+                    <i class="fa-solid fa-moon" id="icon-moon"></i>
+                    <i class="fa-solid fa-sun" id="icon-sun" style="display:none;"></i>
+                </button>
+                {% if not session.get('admin_logged_in') %}
+                <a href="{{ url_for('admin_login') }}" class="btn-admin-icon" title="ადმინ პანელი">
+                    <i class="fa-solid fa-lock"></i>
+                </a>
+                {% endif %}
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="მენიუ" aria-expanded="false">
+                    <i class="fa-solid fa-bars" id="mobileMenuIcon"></i>
+                </button>
+            </div>
+        </div>
+        <div class="nav-scroll-track" aria-hidden="true"><div class="nav-scroll-fill" id="siteScrollLine"></div></div>
+    </header>
+</div>
+
+<!-- Mobile Drawer -->
+<div class="mobile-drawer" id="mobileDrawer">
+    <a href="{{ url_for('index') }}" class="nav-link">მთავარი</a>
+    <a href="{{ url_for('index') }}#impact" class="nav-link">შედეგები</a>
+    <a href="{{ url_for('index') }}#about-section" class="nav-link">ჩემ შესახებ</a>
+    <a href="{{ url_for('index') }}#activities" class="nav-link">აქტივობები</a>
+    <a href="{{ url_for('articles') }}" class="nav-link">ონლაინ გაზეთი (სტატიები)</a>
+    <a href="{{ url_for('projects') }}" class="nav-link">პროექტები</a>
+    <a href="{{ url_for('certificates') }}" class="nav-link">სერტიფიკატები</a>
+    <button type="button" class="nav-link" data-open-email-modal style="text-align:left;background:none;border:none;cursor:pointer;color:var(--accent);font-weight:700;">
+        <i class="fa-regular fa-envelope"></i> ელ-ფოსტით დაკავშირება
+    </button>
+    {% if session.get('admin_logged_in') %}
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-link nav-link-admin">
+        <i class="fa-solid fa-sliders"></i> მართვის პანელი
+    </a>
+    <a href="{{ url_for('admin_logout') }}" class="nav-link" style="color:var(--rose);">
+        <i class="fa-solid fa-right-from-bracket"></i> გასვლა
+    </a>
+    {% else %}
+    <a href="{{ url_for('admin_login') }}" class="nav-link">
+        <i class="fa-solid fa-lock"></i> ადმინ პანელი
+    </a>
+    {% endif %}
+</div>
+
+<!-- Flash Messages -->
+<div class="flash-container">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}{% for cat, msg in messages %}
+<div class="flash-msg flash-{{ 'success' if cat == 'success' else 'error' }}">
+    <i class="fa-solid {% if cat == 'success' %}fa-circle-check{% else %}fa-triangle-exclamation{% endif %}"></i>
+    <span>{{ msg }}</span>
+</div>
+{% endfor %}{% endif %}
+{% endwith %}
+</div>
+
+<!-- Main -->
+<main>{% block content %}{% endblock %}</main>
+
+<!-- ════════════════════════════ EXECUTIVE 3-COLUMN FOOTER ════════════════════════════ -->
+<footer class="site-footer">
+    <div class="footer-grid">
+        <!-- Col 1: Brand & Status -->
+        <div>
+            <a href="{{ url_for('index') }}" class="footer-brand">
+                <span class="footer-logo-wrap">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="choloka" style="height:30px;">
+                </span>
+            </a>
+            <p class="footer-desc">
+                STEM ინჟინერია, საერთაშორისო რობოტექნიკა და ხელოვნური ინტელექტი — ქუთაისიდან მსოფლიო ტექნოლოგიურ არენამდე.
+            </p>
+            <span class="hero-status-pill" style="padding:5px 12px 5px 10px;font-size:11.5px;">
+                <span class="status-dot" style="width:7px;height:7px;"></span>
+                <span>{{ (site_profile.status_badge or 'აქტიური დეველოპერი და მენტორი').replace('🟢', '').strip() }}</span>
+            </span>
+        </div>
+
+        <!-- Col 2: Navigation Directory -->
+        <div>
+            <div class="footer-col-title">ნავიგაცია</div>
+            <div class="footer-nav-grid">
+                <a href="{{ url_for('index') }}" class="footer-nav-link">მთავარი</a>
+                <a href="{{ url_for('index') }}#impact" class="footer-nav-link">შედეგები</a>
+                <a href="{{ url_for('index') }}#about-section" class="footer-nav-link">ბიოგრაფია</a>
+                <a href="{{ url_for('index') }}#activities" class="footer-nav-link">აქტივობები</a>
+                <a href="{{ url_for('articles') }}" class="footer-nav-link">ონლაინ გაზეთი</a>
+                <a href="{{ url_for('projects') }}" class="footer-nav-link">პროექტები</a>
+                <a href="{{ url_for('certificates') }}" class="footer-nav-link">სერტიფიკატები</a>
+                <button type="button" class="footer-nav-link" data-open-email-modal style="background:none;border:none;padding:0;cursor:pointer;font-family:inherit;">კონტაქტი</button>
+            </div>
+        </div>
+
+        <!-- Col 3: Direct Contact -->
+        <div>
+            <div class="footer-col-title">პირდაპირი კონტაქტი</div>
+            <button type="button" class="footer-email-card" data-open-email-modal>
+                <div style="min-width:0;">
+                    <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;">ოფიციალური ელ-ფოსტა</div>
+                    <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;">{{ contact_email }}</div>
+                </div>
+                <span style="width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:12px;"></i>
+                </span>
+            </button>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);font-weight:600;">
+                <i class="fa-solid fa-location-dot" style="color:var(--accent);"></i>
+                <span>{{ site_profile.location_text or 'ქუთაისი' }}, საქართველო · {{ site_profile.school_info }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <span>&copy; 2026 {{ site_profile.full_name }} — ყველა უფლება დაცულია.</span>
+        <span style="font-family:var(--font-mono);font-size:11px;">CHOLOKA PORTFOLIO · STEM · AI · ROBOTICS</span>
+    </div>
+</footer>
+
+<!-- ════════════════════ EMAIL CONTACT MODAL ════════════════════ -->
+<div class="email-modal-backdrop" id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+    <div class="email-modal-card">
+        <button type="button" class="email-modal-close" id="closeEmailModal" aria-label="დახურვა">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div style="width:48px;height:48px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:20px;margin-bottom:18px;">
+            <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+
+        <h2 id="emailModalTitle" style="font-size:21px;font-weight:900;color:var(--text-primary);margin-bottom:8px;">
+            ელ-ფოსტით დაკავშირება
+        </h2>
+        <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;">
+            ეს არის <strong>შოთა ჭოლოკავას</strong> ოფიციალური საკონტაქტო ელ-ფოსტა. შეგიძლიათ მომენტალურად დააკოპიროთ მისამართი ან პირდაპირ გაგზავნოთ წერილი:
+        </p>
+
+        <div class="email-display-box">
+            <span class="email-display-address" id="officialEmailText">{{ contact_email }}</span>
+            <button type="button" class="btn btn-primary btn-sm" id="copyEmailBtn" data-email="{{ contact_email }}">
+                <i class="fa-regular fa-copy" id="copyEmailIcon"></i>
+                <span id="copyEmailLabel">კოპირება</span>
+            </button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{ contact_email }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="flex:1;">
+                <i class="fa-brands fa-google"></i>
+                <span>Gmail-ით მიწერა</span>
+            </a>
+            <a href="mailto:{{ contact_email }}" class="btn btn-ghost btn-sm" style="flex:1;">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>მეილის აპლიკაცია</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════ LIGHTBOX ════════════════════════════ -->
+<div id="lightboxModal" role="dialog" aria-modal="true">
+    <button class="lb-close" id="closeLightbox" aria-label="დახურვა"><i class="fa-solid fa-xmark"></i></button>
+    <button class="lb-prev" id="prevLightbox" aria-label="წინა"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="lb-next" id="nextLightbox" aria-label="შემდეგი"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="lb-img-wrap">
+        <img id="lightboxImage" src="" alt="">
+    </div>
+    <div id="lightboxCaption"></div>
+</div>
+
+{% if site_profile.show_chat_widget %}
+<!-- ════════════════════════════ CHAT WIDGET ════════════════════════════ -->
+<div id="chatWidget">
+    <button id="chatBubble" aria-label="შეტყობინების გაგზავნა">
+        <i class="fa-solid fa-comment-dots" id="chatIconOpen"></i>
+        <i class="fa-solid fa-xmark" id="chatIconClose" style="display:none;"></i>
+        <span class="chat-bubble-label">დაკავშირება</span>
+    </button>
+
+    <div id="chatPanel" class="chat-panel" style="display:none;">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar-wrap">
+                    <div class="chat-avatar-dot"></div>
+                    <i class="fa-solid fa-terminal" style="font-size:15px;color:#fff;"></i>
+                </div>
+                <div>
+                    <div class="chat-header-name">შოთა ჭოლოკავა</div>
+                    <div class="chat-header-status">
+                        <span style="width:6px;height:6px;border-radius:50%;background:#34D399;display:inline-block;"></span>
+                        პასუხი მოდის ელ-ფოსტაზე
+                    </div>
+                </div>
+            </div>
+            <button class="chat-close-btn" id="chatCloseBtn" aria-label="ჩაკეცვა">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg chat-msg-in">
+                <div class="chat-bubble-msg">
+                    გამარჯობა. მომწერეთ თქვენი შეკითხვა ან შეთავაზება და პასუხს ელ-ფოსტაზე დაგიბრუნებთ.
+                </div>
+                <div class="chat-time">შოთა</div>
+            </div>
+        </div>
+
+        <div id="chatFormWrap" class="chat-form-wrap">
+            <div class="chat-form-fields" id="chatFields">
+                <input type="text" id="chatName" class="chat-input" placeholder="თქვენი სახელი" maxlength="80">
+                <input type="email" id="chatEmail" class="chat-input" placeholder="ელ-ფოსტა (სავალდებულო)" maxlength="120">
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="chatMsg" class="chat-input chat-msg-input" placeholder="შეიყვანეთ შეტყობინება..." maxlength="1000">
+                <button class="chat-send-btn" id="chatSendBtn" aria-label="გაგზავნა">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}?v=11"></script>
+</body>
+</html>

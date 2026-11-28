@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% block title %}მთავარი გვერდის სრული რედაქტორი | ადმინ{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+<div class="container" style="max-width:960px;">
+
+    <!-- Top Navigation & Quick Section Jumpers -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>მართვის პანელზე დაბრუნება</span>
+        </a>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <a href="{{ url_for('index') }}" target="_blank" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>მთავარი გვერდის ნახვა</span>
+            </a>
+            <button type="submit" form="homepageEditorForm" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>ცვლილებების შენახვა</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Header + Section Anchor Tabs -->
+    <div class="surface" style="padding:26px 30px;margin-bottom:24px;">
+        <h1 style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-sliders" style="color:var(--accent);"></i>
+            <span>მთავარი გვერდის სრული რედაქტორი</span>
+        </h1>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
+            აქ შეგიძლიათ შეცვალოთ ყველაფერი, რაც მთავარ გვერდზე ჩანს — შესავალი ტექსტი, მთავარი ფოტო და „გამორჩეული მიღწევის“ ბეჯი, Bento ბარათები, ბიოგრაფია, ეტაპები და ქვედა ბანერი.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="#sec-hero" class="filter-btn" style="padding:6px 13px;font-size:12px;">1. Hero ტექსტები</a>
+            <a href="#sec-stage" class="filter-btn" style="padding:6px 13px;font-size:12px;">2. მთავარი ფოტო და როლები</a>
+            <a href="#sec-impact" class="filter-btn" style="padding:6px 13px;font-size:12px;">3. შედეგები და Bento ბარათები</a>
+            <a href="#sec-bio" class="filter-btn" style="padding:6px 13px;font-size:12px;">4. ბიოგრაფია და ეტაპები</a>
+            <a href="#sec-cta" class="filter-btn" style="padding:6px 13px;font-size:12px;">5. ქვედა ბანერი, ელ-ფოსტა და ჩატი</a>
+        </div>
+    </div>
+
+    <form id="homepageEditorForm" action="{{ url_for('admin_profile') }}" method="POST" enctype="multipart/form-data"
+          style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SECTION 1: HERO TEXTS & RECOGNITION CHIPS
+        ═══════════════════════════════════════════════════════════ -->
+        <div id="sec-hero" class="surface" style="padding:30px;">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--border-subtle);">
+                <span class="badge badge-accent" style="font-family:var(--font-mono);">01</span>
+                <h2 style="font-size:17px;font-weight:800;">Hero ბანერი — მთავარი საუბარი, სათაური და აღიარება</h2>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+                    <div>
+                        <label class="form-label">ზედა სტატუსის ბეჯი (მწვანე წერტილით)</label>
+                        <input type="text" name="status_badge" class="form-input" value="{{ (profile.status_badge or '').replace('🟢', '').strip() }}">
+                    </div>
+                    <div>
+                        <label class="form-label">კოორდინატების / ლოკაციის ზოლი</label>
+                        <input type="text" name="hero_coords" class="form-input" value="{{ profile.hero_coords or '' }}" placeholder="42.27° N · 42.72° E · KUTAISI">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">ზედა ტექნიკური სათაური (Eyebrow)</label>
+                    <input type="text" name="title_badge" class="form-input" value="{{ profile.title_badge or '' }}">
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+                    <div>
+                        <label class="form-label">მთავარი სათაური (H1)</label>
+                        <input type="text" name="main_heading" class="form-input" value="{{ profile.main_heading or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">სრული სახელი * (გამოიყოფა ფერადი აქცენტით)</label>
+                        <input type="text" name="full_name" class="form-input" required value="{{ profile.full_name or '' }}">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">მოძრავი როლების ხაზი Hero-ში (მძიმით გამოყოფილი, ანიმაციით იცვლება)</label>
+                    <input type="text" name="hero_roles_rotator" class="form-input" value="{{ profile.hero_roles_rotator or '' }}"
+                           placeholder="STEM ინჟინერი, რობოტექნიკის მენტორი, AI დეველოპერი, ინოვაციების ავტორი">
+                </div>
+
+                <div>
+                    <label class="form-label">მთავარი შესავალი ტექსტი (საუბარი სათაურის ქვეშ)</label>
+                    <textarea name="hero_lead" class="form-textarea" rows="3">{{ profile.hero_lead or '' }}</textarea>
+                </div>
+
+                <div>
+                    <label class="form-label">აღიარება და პლატფორმები (ჩამოთვალეთ მძიმით გამოყოფილი)</label>
+                    <input type="text" name="credentials_text" class="form-input" value="{{ profile.credentials_text or '' }}"
+                           placeholder="CERN Masterclass KIU, Millennium 2026 Finalist, MEB Robotics, TBC Tech School, ROCO Top 3">
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SECTION 2: HERO STAGE PHOTO, SPOTLIGHT BADGE & 4 ROLES
+        ═══════════════════════════════════════════════════════════ -->
+        <div id="sec-stage" class="surface" style="padding:30px;">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--border-subtle);">
+                <span class="badge badge-accent" style="font-family:var(--font-mono);">02</span>
+                <h2 style="font-size:17px;font-weight:800;">მთავარი ფოტო („გამორჩეული მიღწევა“), ბეჯი და 4 მიმართულება</h2>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:20px;">
+                <!-- Live Current Hero Visual Preview -->
+                <div class="elevated" style="padding:18px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+                    <div style="width:200px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:1px solid var(--border-default);background:var(--bg-surface);flex-shrink:0;">
+                        {% if current_preview_img %}
+                        <img src="{{ media_url(current_preview_img) }}" alt="Current Hero Visual" style="width:100%;height:100%;object-fit:cover;">
+                        {% else %}
+                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-dim);">
+                            <i class="fa-solid fa-image" style="font-size:28px;"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px;">
+                        <div style="font-size:13.5px;font-weight:800;color:var(--text-primary);">
+                            ამჟამად მთავარ ბანერზე ჩანს:
+                            <span class="badge badge-accent" style="margin-left:6px;font-size:10px;">
+                                {{ 'ხელით არჩეული ფოტო' if profile.avatar_image else 'ავტომატური (უახლესი აქტივობიდან)' }}
+                            </span>
+                        </div>
+                        <div>
+                            <label class="form-label">ახალი ფოტოს ატვირთვა მთავარი ბანერისთვის (Hugging Face)</label>
+                            <input type="file" name="avatar_image" accept="image/*" class="form-file">
+                        </div>
+                        {% if profile.avatar_image %}
+                        <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--rose);font-weight:700;cursor:pointer;">
+                            <input type="checkbox" name="clear_avatar" value="1" style="accent-color:var(--rose);">
+                            <span>არჩეული ფოტოს მოშორება (დაბრუნება ავტომატურ რეჟიმზე)</span>
+                        </label>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Or pick any existing photo from activities -->
+                {% if recent_activities %}
+                <div>
+                    <label class="form-label">ან აირჩიეთ უკვე ატვირთული აქტივობის ფოტო მთავარ ეკრანზე გამოსატანად:</label>
+                    <select name="selected_existing_photo" class="form-select">
+                        <option value="">— არ შეიცვალოს (დარჩეს მიმდინარე) —</option>
+                        {% for act in recent_activities %}
+                        <option value="{{ act.cover_image }}" {% if profile.avatar_image == act.cover_image %}selected{% endif %}>
+                            [{{ act.year }}] {{ act.title[:70] }} ({{ act.cover_image }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Spotlight Badge, School & City -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+                    <div>
+                        <label class="form-label">ფოტოზე ზედა ბეჯის წარწერა („გამორჩეული მიღწევა“)</label>
+                        <input type="text" name="spotlight_badge" class="form-input" value="{{ profile.spotlight_badge or '' }}"
+                               placeholder="2026 · გამორჩეული მიღწევა">
+                    </div>
+                    <div>
+                        <label class="form-label">სკოლა / ორგანიზაცია (ფოტოს ქვედა ზოლში)</label>
+                        <input type="text" name="school_info" class="form-input" value="{{ profile.school_info or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">ქალაქი</label>
+                        <input type="text" name="location_text" class="form-input" value="{{ profile.location_text or '' }}" placeholder="ქუთაისი">
+                    </div>
+                </div>
+
+                <!-- 2x2 Mosaic Roles -->
+                <div style="padding-top:14px;border-top:1px solid var(--border-subtle);">
+                    <h3 style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">
+                        ფოტოს ქვემოთ 4 მიმართულების ბარათი (2×2 მოზაიკა)
+                    </h3>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+                        <div>
+                            <label class="form-label" style="color:var(--accent);">ბარათი 1 (რობოტექნიკა)</label>
+                            <input type="text" name="role_1" class="form-input" value="{{ profile.role_1 or '' }}">
+                        </div>
+                        <div>
+                            <label class="form-label" style="color:var(--cyan);">ბარათი 2 (ტექნოლოგიები / AI)</label>
+                            <input type="text" name="role_2" class="form-input" value="{{ profile.role_2 or '' }}">
+                        </div>
+                        <div>
+                            <label class="form-label" style="color:var(--amber);">ბარათი 3 (მიღწევა / აკადემია)</label>
+                            <input type="text" name="role_3" class="form-input" value="{{ profile.role_3 or '' }}">
+                        </div>
+                        <div>
+                            <label class="form-label" style="color:var(--emerald);">ბარათი 4 (სპორტი / ინტერესი)</label>
+                            <input type="text" name="role_4" class="form-input" value="{{ profile.role_4 or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SECTION 3: BENTO IMPACT METRICS & 3 PILLARS
+        ═══════════════════════════════════════════════════════════ -->
+        <div id="sec-impact" class="surface" style="padding:30px;">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--border-subtle);">
+                <span class="badge badge-accent" style="font-family:var(--font-mono);">03</span>
+                <h2 style="font-size:17px;font-weight:800;">შედეგები — Bento სტატისტიკის 3 ბარათი და 3 მიმართულება</h2>
+            </div>
+
+            <!-- 3 Bento Metric Cards -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:24px;">
+                <div class="elevated" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+                    <span class="eyebrow-mono">მუქი ფლაგმანი ბარათი 1</span>
+                    <input type="text" name="stat_1_val" class="form-input" style="font-weight:900;font-size:18px;" placeholder="50+" value="{{ profile.stat_1_val or '' }}">
+                    <input type="text" name="stat_1_lbl" class="form-input" placeholder="სათაური" value="{{ profile.stat_1_lbl or '' }}">
+                    <textarea name="stat_1_desc" class="form-textarea" rows="3" placeholder="მოკლე აღწერა...">{{ profile.stat_1_desc or '' }}</textarea>
+                </div>
+
+                <div class="elevated" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+                    <span class="eyebrow-mono">ლავანდისფერი ბარათი 2</span>
+                    <input type="text" name="stat_2_val" class="form-input" style="font-weight:900;font-size:18px;" placeholder="1-ლი" value="{{ profile.stat_2_val or '' }}">
+                    <input type="text" name="stat_2_lbl" class="form-input" placeholder="სათაური" value="{{ profile.stat_2_lbl or '' }}">
+                    <textarea name="stat_2_desc" class="form-textarea" rows="3" placeholder="მოკლე აღწერა...">{{ profile.stat_2_desc or '' }}</textarea>
+                </div>
+
+                <div class="elevated" style="padding:18px;display:flex;flex-direction:column;gap:10px;">
+                    <span class="eyebrow-mono">ცისფერი ბარათი 3</span>
+                    <input type="text" name="stat_3_val" class="form-input" style="font-weight:900;font-size:18px;" placeholder="2026" value="{{ profile.stat_3_val or '' }}">
+                    <input type="text" name="stat_3_lbl" class="form-input" placeholder="სათაური" value="{{ profile.stat_3_lbl or '' }}">
+                    <textarea name="stat_3_desc" class="form-textarea" rows="3" placeholder="მოკლე აღწერა...">{{ profile.stat_3_desc or '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- 3 Engineering Pillars -->
+            <h3 style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">
+                3 საინჟინრო მიმართულების ბარათი (PILLAR 01 – 03)
+            </h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;">
+                <div class="elevated" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+                    <label class="form-label">მიმართულება 01 — სათაური და აღწერა</label>
+                    <input type="text" name="pillar_1_title" class="form-input" value="{{ profile.pillar_1_title or '' }}">
+                    <textarea name="pillar_1_desc" class="form-textarea" rows="3">{{ profile.pillar_1_desc or '' }}</textarea>
+                </div>
+                <div class="elevated" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+                    <label class="form-label">მიმართულება 02 — სათაური და აღწერა</label>
+                    <input type="text" name="pillar_2_title" class="form-input" value="{{ profile.pillar_2_title or '' }}">
+                    <textarea name="pillar_2_desc" class="form-textarea" rows="3">{{ profile.pillar_2_desc or '' }}</textarea>
+                </div>
+                <div class="elevated" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+                    <label class="form-label">მიმართულება 03 — სათაური და აღწერა</label>
+                    <input type="text" name="pillar_3_title" class="form-input" value="{{ profile.pillar_3_title or '' }}">
+                    <textarea name="pillar_3_desc" class="form-textarea" rows="3">{{ profile.pillar_3_desc or '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SECTION 4: BIOGRAPHY, MISSION QUOTE & TIMELINE
+        ═══════════════════════════════════════════════════════════ -->
+        <div id="sec-bio" class="surface" style="padding:30px;">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--border-subtle);">
+                <span class="badge badge-accent" style="font-family:var(--font-mono);">04</span>
+                <h2 style="font-size:17px;font-weight:800;">ბიოგრაფია, მთავარი ციტატა და ძირითადი ეტაპები (Timeline)</h2>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px;">
+                <div>
+                    <label class="form-label">გამოყოფილი მთავარი ციტატა</label>
+                    <textarea name="mission_quote" class="form-textarea" rows="2">{{ profile.mission_quote or '' }}</textarea>
+                </div>
+
+                <div>
+                    <label class="form-label">სრული ბიოგრაფია (აბზაცები გამოყავით ცარიელი ხაზით)</label>
+                    <textarea name="bio_text" class="form-textarea" rows="9">{{ profile.bio_text or '' }}</textarea>
+                </div>
+
+                <div style="padding-top:14px;border-top:1px solid var(--border-subtle);">
+                    <h3 style="font-size:12px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">
+                        ძირითადი ეტაპები (ვერტიკალური თაიმლაინი — 4 პუნქტი)
+                    </h3>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;">
+                            <input type="text" name="timeline_1_year" class="form-input" placeholder="წელი/ასაკი" value="{{ profile.timeline_1_year or '' }}">
+                            <input type="text" name="timeline_1_text" class="form-input" placeholder="ეტაპის აღწერა" value="{{ profile.timeline_1_text or '' }}">
+                        </div>
+                        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;">
+                            <input type="text" name="timeline_2_year" class="form-input" placeholder="წელი/ასაკი" value="{{ profile.timeline_2_year or '' }}">
+                            <input type="text" name="timeline_2_text" class="form-input" placeholder="ეტაპის აღწერა" value="{{ profile.timeline_2_text or '' }}">
+                        </div>
+                        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;">
+                            <input type="text" name="timeline_3_year" class="form-input" placeholder="წელი/ასაკი" value="{{ profile.timeline_3_year or '' }}">
+                            <input type="text" name="timeline_3_text" class="form-input" placeholder="ეტაპის აღწერა" value="{{ profile.timeline_3_text or '' }}">
+                        </div>
+                        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;">
+                            <input type="text" name="timeline_4_year" class="form-input" placeholder="წელი/ასაკი" value="{{ profile.timeline_4_year or '' }}">
+                            <input type="text" name="timeline_4_text" class="form-input" placeholder="ეტაპის აღწერა" value="{{ profile.timeline_4_text or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             SECTION 5: CLOSING CTA BANNER, EMAIL & CHAT WIDGET
+        ═══════════════════════════════════════════════════════════ -->
+        <div id="sec-cta" class="surface" style="padding:30px;">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--border-subtle);">
+                <span class="badge badge-accent" style="font-family:var(--font-mono);">05</span>
+                <h2 style="font-size:17px;font-weight:800;">ქვედა თანამშრომლობის ბანერი (CTA), ელ-ფოსტა და ჩატი</h2>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px;">
+                <div>
+                    <label class="form-label">ქვედა მუქი ბანერის სათაური</label>
+                    <input type="text" name="cta_title" class="form-input" value="{{ profile.cta_title or '' }}">
+                </div>
+                <div>
+                    <label class="form-label">ქვედა ბანერის ქვესათაური</label>
+                    <textarea name="cta_subtitle" class="form-textarea" rows="2">{{ profile.cta_subtitle or '' }}</textarea>
+                </div>
+
+                <div>
+                    <label class="form-label">ოფიციალური საკონტაქტო ელ-ფოსტა (ჩანს „ელ-ფოსტით დაკავშირების“ ფანჯარაში)</label>
+                    <input type="email" name="contact_email" class="form-input" value="{{ profile.contact_email or 'shota.cholokava17@gmail.com' }}" placeholder="shota.cholokava17@gmail.com">
+                </div>
+
+                <label class="elevated" style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;">
+                    <div>
+                        <div style="font-size:13.5px;font-weight:700;color:var(--text-primary);">
+                            <i class="fa-solid fa-comment-dots" style="color:var(--accent);margin-right:6px;"></i>
+                            შეტყობინების ჩასაკეცი ჩატის ღილაკი საიტის კუთხეში
+                        </div>
+                        <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:3px;">
+                            თუ მონიშნულია, ქვედა მარჯვენა კუთხეში გამოჩნდება შეტყობინების გაგზავნის ღილაკი.
+                        </span>
+                    </div>
+                    <input type="checkbox" id="show_chat_widget" name="show_chat_widget" value="1"
+                           style="width:20px;height:20px;accent-color:var(--accent);cursor:pointer;"
+                           {% if profile.show_chat_widget %}checked{% endif %}>
+                </label>
+            </div>
+        </div>
+
+        <!-- Sticky Save Footer -->
+        <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding-top:4px;">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">გაუქმება</a>
+            <button type="submit" class="btn btn-primary" style="padding:13px 32px;font-size:14.5px;">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>მთავარი გვერდის ყველა ცვლილების შენახვა</span>
+            </button>
+        </div>
+
+    </form>
+</div>
+</div>
+{% endblock %}

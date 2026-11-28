@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import ambient_img %}
+{% block title %}{{ activity.title }} | შოთა ჭოლოკავა{% endblock %}
+
+{% block content %}
+<div class="page-section" style="padding:52px 0 84px;">
+    <div class="container" style="max-width:880px;">
+
+        <!-- Breadcrumb Back -->
+        <a href="{{ url_for('index') }}#activities" class="btn btn-ghost btn-sm" style="margin-bottom:28px;">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>ყველა აქტივობა</span>
+        </a>
+
+        <!-- Header -->
+        <div style="margin-bottom:32px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center;">
+                <span class="badge badge-accent">{{ activity.category }}</span>
+                <span class="badge badge-cyan" style="font-family:var(--font-mono);">
+                    <i class="fa-regular fa-calendar"></i> {{ activity.year }}
+                </span>
+            </div>
+            <h1 style="font-size:clamp(26px,3.8vw,40px);font-weight:900;line-height:1.2;color:var(--text-primary);margin-bottom:18px;">
+                {{ activity.title }}
+            </h1>
+            {% if activity.external_link %}
+            <a href="{{ activity.external_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>პროექტის / ბმულის გახსნა</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Cover Image -->
+        {% if activity.cover_image %}
+        <div style="position:relative;aspect-ratio:16/10;border-radius:var(--r-2xl);overflow:hidden;border:1px solid var(--border-default);box-shadow:var(--shadow-md);margin-bottom:32px;cursor:pointer;background:var(--media-stage);" class="img-zoom-wrap">
+            {{ ambient_img(media_url(activity.cover_image), activity.title, lazy=false, thumb=true) }}
+            <div style="position:absolute;bottom:14px;right:14px;padding:6px 13px;border-radius:var(--r-full);background:rgba(11,18,84,0.78);backdrop-filter:blur(8px);font-size:11.5px;font-weight:600;color:#FFFFFF;pointer-events:none;display:inline-flex;align-items:center;gap:6px;">
+                <i class="fa-solid fa-expand"></i>
+                <span>სრულ ეკრანზე</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Editorial Content -->
+        <div class="surface" style="padding:32px;margin-bottom:24px;">
+            <h2 style="font-size:15.5px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);margin-bottom:20px;">
+                <i class="fa-solid fa-file-lines" style="color:var(--accent);"></i>
+                <span>დეტალური აღწერა</span>
+            </h2>
+            <div style="font-size:15.5px;line-height:1.85;color:var(--text-secondary);white-space:pre-line;max-width:68ch;">{{ (activity.content or activity.short_desc or '').strip() }}</div>
+        </div>
+
+        <!-- Attachments -->
+        {% if activity.attachments %}
+        <div class="surface" style="padding:32px;margin-bottom:24px;">
+            <h2 style="font-size:15.5px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);margin-bottom:20px;">
+                <i class="fa-solid fa-paperclip" style="color:var(--cyan);"></i>
+                <span>მიმაგრებული მასალები</span>
+                <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--text-muted);">({{ activity.attachments|length }})</span>
+            </h2>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+                {% for att in activity.attachments %}
+                {% if att.file_type == 'video' %}
+                <div class="elevated" style="padding:18px;">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:12px;">
+                        <i class="fa-solid fa-circle-play" style="color:var(--accent);"></i>
+                        <span>{{ att.original_name }}</span>
+                    </div>
+                    <video controls style="width:100%;border-radius:var(--r-md);max-height:440px;background:#0B1254;">
+                        <source src="{{ media_url(att.file_path) }}" type="video/mp4">
+                    </video>
+                </div>
+                {% else %}
+                <div class="elevated" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+                        <div style="width:42px;height:42px;border-radius:11px;background:var(--bg-surface);border:1px solid var(--border-default);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+                            {% if att.original_name.lower().endswith('.pdf') %}<i class="fa-solid fa-file-pdf" style="color:#E11D48;"></i>
+                            {% elif att.original_name.lower().endswith(('.doc','.docx')) %}<i class="fa-solid fa-file-word" style="color:#2563EB;"></i>
+                            {% elif att.original_name.lower().endswith(('.ppt','.pptx')) %}<i class="fa-solid fa-file-powerpoint" style="color:var(--amber);"></i>
+                            {% else %}<i class="fa-solid fa-file" style="color:var(--cyan);"></i>
+                            {% endif %}
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:13.5px;font-weight:700;color:var(--text-primary);" class="line-clamp-1">{{ att.original_name.replace('~', '') }}</div>
+                            <div style="font-size:11px;color:var(--text-muted);">დოკუმენტი / მასალა</div>
+                        </div>
+                    </div>
+                    <a href="{{ media_url(att.file_path) }}" target="_blank" download="{{ att.original_name }}" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-download"></i>
+                        <span>ჩამოტვირთვა</span>
+                    </a>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Photo Gallery -->
+        {% if activity.gallery_images %}
+        <div style="margin-bottom:40px;">
+            <h2 style="font-size:19px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                <i class="fa-regular fa-images" style="color:var(--accent);"></i>
+                <span>ფოტოგალერეა</span>
+                <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-muted);">({{ activity.gallery_images|length }})</span>
+            </h2>
+            <div class="detail-gallery-grid">
+                {% for img in activity.gallery_images %}
+                <div style="position:relative;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border-default);box-shadow:var(--shadow-xs);cursor:pointer;background:var(--bg-elevated);" class="img-zoom-wrap">
+                    <img class="img-zoom gallery-thumb"
+                         src="{{ media_url(img.image_path) }}"
+                         alt="{{ activity.title }}"
+                         loading="lazy"
+                         style="width:100%;height:100%;object-fit:cover;object-position:center 28%;"
+                         data-src="{{ media_url(img.image_path) }}"
+                         data-caption="{{ img.caption or activity.title }}">
+                    <div style="position:absolute;inset:0;background:rgba(11,18,84,0.36);opacity:0;transition:opacity 0.2s;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:18px;pointer-events:none;"
+                         class="gallery-hover-veil">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Related Activities -->
+        {% if related_activities %}
+        <div style="padding-top:36px;border-top:1px solid var(--border-subtle);">
+            <h3 style="font-size:17px;font-weight:800;color:var(--text-primary);margin-bottom:18px;">
+                დაკავშირებული აქტივობები
+            </h3>
+            <div class="related-grid">
+                {% for rel in related_activities %}
+                <a href="{{ url_for('activity_detail', activity_id=rel.id) }}" class="card related-card">
+                    {% if rel.cover_image %}
+                    <img src="{{ media_url(rel.cover_image) }}" alt="{{ rel.title }}" class="related-thumb" loading="lazy">
+                    {% else %}
+                    <span class="related-thumb related-thumb-fallback">&lt;/&gt;</span>
+                    {% endif %}
+                    <div style="min-width:0;">
+                        <div class="related-title line-clamp-2">{{ rel.title }}</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">{{ rel.category }} · {{ rel.year }}</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
